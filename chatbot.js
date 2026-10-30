@@ -123,16 +123,18 @@
     if (msg.includes('home loan') || msg.includes('house loan') || msg.includes('housing') || msg.includes('வீட்டு') || msg.includes('கடன்')) {
       if (isTa) {
         return `🏡 **பிகேஎல் அசோசியேஷன் வீட்டுக் கடன் (Home Loan):**\n\n` +
-          `• **கடன் வரம்பு:** ₹5 லட்சம் முதல் ₹1 கோடி வரை\n` +
-          `• **சிறப்பு சலுகை:** ITR & GST இன்றி ₹50 லட்சம் வரை கடன் பெரும் வாய்ப்பு (தகுதிக்குட்பட்டோருக்கு)*\n` +
+          `• **கடன் வரம்பு:** ₹5 லட்சம் முதல் ₹5 கோடி வரை\n` +
+          `• **சிறப்பு சலுகை:** ITR & GST இன்றி கடன் பெறும் வசதி (தகுதிக்குட்பட்டோருக்கு)*\n` +
+          `• **முக்கிய நன்மை:** வீட்டுக் கடனுக்கு அப்ரூவ்டு பிளான் (Building Plan) தேவையில்லை!*\n` +
           `• **வட்டி விகிதம்:** ஆண்டுக்கு சுமார் 8.5% முதல் துவங்குகிறது\n` +
           `• **தவணைக்காலம்:** 20 முதல் 30 ஆண்டுகள் வரை\n` +
           `• **பயன்பாடு:** புதிய வீடு வாங்குதல், சுய கட்டுமானம், பிளாட் & வீட்டு மனை மேம்பாடு\n\n` +
           `உங்கள் தகுதியை அறிய **8072294235** என்ற எண்ணை அழைக்கவும் அல்லது [தகுதி சரிபார்க்கவும்](apply.html).`;
       }
       return `🏡 **BKL Association Home Loan Solutions:**\n\n` +
-        `• **Financing Range:** ₹5 Lakhs to ₹1 Crore\n` +
-        `• **Advertised Feature:** Option up to ₹50 Lakhs without ITR & GST* (subject to lender underwriting)\n` +
+        `• **Financing Range:** ₹5 Lakhs to ₹5 Crores\n` +
+        `• **Advertised Feature:** Loans available without ITR & GST* (based on bank cashflow & property)\n` +
+        `• **Key Advantage:** Approved Building Plan NOT required for eligible properties & self-construction!*\n` +
         `• **Competitive Rates:** Starting around 8.5% p.a. based on credit score & income\n` +
         `• **Flexible Tenures:** Up to 20 to 30 years\n` +
         `• **Purpose:** Ready purchase, under-construction apartments, self-construction, and plots\n\n` +
@@ -143,14 +145,16 @@
     if (msg.includes('lap') || msg.includes('against property') || msg.includes('mortgage') || msg.includes('சொத்து')) {
       if (isTa) {
         return `🏢 **சொத்து மீதான கடன் (Loan Against Property - LAP):**\n\n` +
-          `• **கடன் வரம்பு:** ₹5 லட்சம் முதல் ₹75 லட்சம் வரை\n` +
+          `• **கடன் வரம்பு:** ₹5 லட்சம் முதல் ₹1.25 கோடி வரை\n` +
+          `• **சிறப்பு சலுகை:** ITR & GST இன்றியும் கடன் பெறலாம்*\n` +
           `• **சொத்து வகைகள்:** சொந்த குடியிருப்பு, வணிக வளாகம், பட்டா நிலம்\n` +
           `• **தவணைக்காலம்:** 15 ஆண்டுகள் வரை\n` +
           `• **முக்கிய நன்மை:** சொத்தின் உரிமையை நீங்களே வைத்துக்கொண்டு வணிக வளர்ச்சி, மருத்துவம் அல்லது கல்வித் தேவைகளுக்கு நிதி பெறலாம்.\n\n` +
           `ஆலோசனைக்கு அழைக்கவும்: **8072294235**.`;
       }
       return `🏢 **Loan Against Property (LAP) Guidance:**\n\n` +
-        `• **Borrowing Range:** ₹5 Lakhs to ₹75 Lakhs\n` +
+        `• **Borrowing Range:** ₹5 Lakhs to ₹1.25 Crores\n` +
+        `• **Special Option:** Available without ITR & GST* based on turnover & banking surrogates\n` +
         `• **Collateral:** Titled residential, commercial, or mixed-use properties\n` +
         `• **Tenure:** Up to 15 years for comfortable monthly repayments\n` +
         `• **Key Advantage:** Unlock high liquidity for business expansion or major personal goals while retaining 100% property ownership.\n\n` +
@@ -158,7 +162,7 @@
     }
 
     // 4. Document requirements
-    if (msg.includes('document') || msg.includes('proof') || msg.includes('paper') || msg.includes('ஆவணம்') || msg.includes('தேவை')) {
+    if (msg.includes('document') || msg.includes('proof') || msg.includes('paper') || msg.includes('ஆவணம்') || msg.includes('தேவை') || msg.includes('plan')) {
       if (isTa) {
         return `📋 **தேவையான முக்கிய ஆவணங்கள்:**\n\n` +
           `**மாத சம்பளம் பெறுவோர்:**\n` +
@@ -168,8 +172,9 @@
           `**தொழில் செய்வோர் / சுயதொழில்:**\n` +
           `• பான் & ஆதார்\n` +
           `• வணிக சான்று & வங்கி கணக்கு அறிக்கை (6-12 மாதங்கள்)\n` +
-          `• ITR / GST ஆவணங்கள் (ITR இல்லாதவர்களுக்கு ₹50L வரை மாற்று வழிகள் உண்டு*)\n\n` +
-          `• சொத்து மூலப்பத்திரம் & பட்டா நகல்.\n` +
+          `• ITR / GST ஆவணங்கள் (ITR இல்லாதவர்களுக்கும் கடன் பெரும் வாய்ப்பு உண்டு*)\n\n` +
+          `**சொத்து ஆவணங்கள்:**\n` +
+          `• சொத்து மூலப்பத்திரம் & பட்டா நகல் (வீட்டுக் கடனுக்கு அப்ரூவ்டு பிளான் தேவையில்லை*).\n\n` +
           `மேலும் விவரங்களுக்கு அழைக்கவும்: **8072294235**.`;
       }
       return `📋 **Standard Documentation Checklist:**\n\n` +
@@ -180,8 +185,9 @@
         `**For Self-Employed / Business:**\n` +
         `• KYC & Business Registration proof\n` +
         `• Last 12 months primary banking statements\n` +
-        `• 2–3 years ITR & Computation (or explore our no-ITR option up to ₹50L*)\n\n` +
-        `• Property title deed, approved plan, and Patta clearance.\n` +
+        `• Options available without mandatory ITR & GST*\n\n` +
+        `**Property Documents:**\n` +
+        `• Property title deed, parent documents, and Patta (Approved building plan NOT required for eligible home loans*).\n\n` +
         `Call **8072294235** for guidance on your specific profile.`;
     }
 
@@ -226,7 +232,9 @@
       return `வணக்கம்! 🙏 பிகேஎல் அசோசியேஷன் கடன் ஆலோசனைக்கு வரவேற்கிறோம்.\n\n` +
         `நாங்கள் உங்களுக்கு எவ்வாறு உதவ முடியும்?\n` +
         `• **வீட்டுக் கடன்** (₹5L முதல் ₹1Cr வரை)\n` +
-        `• **சொத்து மீதான கடன்** (₹5L முதல் ₹75L வரை)\n` +
+        `• **வீட்டுக் கடன்** (₹5L முதல் ₹5 கோடி வரை - பிளான் தேவையில்லை)\n` +
+        `• **சொத்து மீதான கடன்** (₹5L முதல் ₹1.25 கோடி வரை)\n` +
+        `• **ITR & GST இன்றி கடன் வாய்ப்புகள்**\n` +
         `• **EMI கணக்கீடு**\n` +
         `• **தேவையான ஆவணங்கள்**\n\n` +
         `கீழே உள்ள தலைப்பை தேர்ந்தெடுக்கவும் அல்லது உங்கள் கேள்வியை டைப் செய்யவும். நேரடி ஆலோசனைக்கு: **8072294235**.`;
@@ -234,8 +242,9 @@
 
     return `Hello! 👋 Welcome to BKL Association Loan Advisory.\n\n` +
       `How can we assist your financing journey today?\n` +
-      `• **Home Loan** assistance (₹5 Lakhs to ₹1 Crore)\n` +
-      `• **Loan Against Property (LAP)** (₹5 Lakhs to ₹75 Lakhs)\n` +
+      `• **Home Loan** assistance (₹5 Lakhs to ₹5 Crores - Plan Not Required*)\n` +
+      `• **Loan Against Property (LAP)** (₹5 Lakhs to ₹1.25 Crores)\n` +
+      `• **Loans Available Without ITR & GST***\n` +
       `• **EMI & Affordability Calculation**\n` +
       `• **Documentation & Eligibility Guidance**\n\n` +
       `Select a quick question below or ask me directly. For immediate assistance, call **8072294235**.`;

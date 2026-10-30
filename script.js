@@ -139,7 +139,8 @@
     var n = Number(number) || 0;
     if (n >= 10000000) {
       var cr = (n / 10000000).toFixed(2).replace(/\.00$/, "");
-      return "₹ " + cr + " Crore";
+      var unit = Number(cr) > 1 ? " Crores" : " Crore";
+      return "₹ " + cr + unit;
     }
     if (n >= 100000) {
       var lk = (n / 100000).toFixed(2).replace(/\.00$/, "");
@@ -749,9 +750,10 @@
     "hero_eyebrow": { en: "BKL Association &bull; Mortgage &amp; Loan Advisory", ta: "பிகேஎல் அசோசியேஷன் &bull; கடன் ஆலோசனை சேவை" },
     "hero_title": { en: "Your Dream Home...<br>Now Within Reach!", ta: "உங்கள் கனவு இல்லம்...<br>இப்போது உங்கள் கைக்கெட்டும் தூரத்தில்!" },
     "hero_copy": { en: "Explore Home Loan and Loan Against Property options with guidance tailored to your financial needs.", ta: "உங்கள் நிதித் தேவைகளுக்கு ஏற்ப வடிவமைக்கப்பட்ட வழிகாட்டுதலுடன் வீட்டுக் கடன் மற்றும் சொத்து மீதான கடன் விருப்பங்களை அறியுங்கள்." },
-    "pill_hl": { en: "Home Loan: ₹5 Lakhs to ₹1 Crore", ta: "வீட்டுக் கடன்: ₹5 லட்சம் முதல் ₹1 கோடி வரை" },
-    "pill_lap": { en: "LAP: ₹5 Lakhs to ₹75 Lakhs", ta: "சொத்துக் கடன்: ₹5 லட்சம் முதல் ₹75 லட்சம் வரை" },
-    "pill_itr": { en: "Option up to ₹50 Lakhs without ITR &amp; GST*", ta: "ITR &amp; GST இன்றி ₹50 லட்சம் வரை கடன் பெறும் வாய்ப்பு*" },
+    "pill_hl": { en: "Home Loan: ₹5 Lakhs to ₹5 Crores", ta: "வீட்டுக் கடன்: ₹5 லட்சம் முதல் ₹5 கோடி வரை" },
+    "pill_lap": { en: "LAP: ₹5 Lakhs to ₹1.25 Crores", ta: "சொத்துக் கடன்: ₹5 லட்சம் முதல் ₹1.25 கோடி வரை" },
+    "pill_itr": { en: "Without ITR &amp; GST Options*", ta: "ITR &amp; GST இன்றி கடன் பெறும் வசதி*" },
+    "pill_plan": { en: "Home Loan: Plan Not Required*", ta: "வீட்டுக் கடன்: பிளான் தேவையில்லை*" },
     "hero_note": { en: "CALL NOW FOR QUICK APPROVAL", ta: "விரைவான ஒப்புதலுக்கு உடனடியாக அழைக்கவும்" },
     "hero_disclaimer": { en: "*Subject to lender requirements, verification, and applicant eligibility. Loan approval is not guaranteed.", ta: "*வங்கி/நிறுவன விதிமுறைகள், சரிபார்ப்பு மற்றும் தகுதிக்கு உட்பட்டது. கடன் ஒப்புதல் உத்தரவாதமில்லை." },
     "btn_check": { en: "Check Your Eligibility &rarr;", ta: "உங்கள் தகுதியை சரிபார்க்கவும் &rarr;" },
@@ -762,8 +764,8 @@
     "prod_lead": { en: "Compare our primary loan offerings designed to assist both salaried and self-employed applicants in Tamil Nadu.", ta: "தமிழ்நாட்டில் மாத சம்பளம் பெறுவோர் மற்றும் தொழில் செய்வோருக்கான எங்கள் கடன் சேவைகளை ஒப்பிடுங்கள்." },
     "hl_tag": { en: "Purchase &bull; Construction &bull; Plot", ta: "வீடு வாங்குதல் &bull; கட்டுதல் &bull; மனை" },
     "hl_title": { en: "Home Loan", ta: "வீட்டுக் கடன்" },
-    "hl_amount": { en: "₹5 Lakhs to ₹1 Crore", ta: "₹5 லட்சம் முதல் ₹1 கோடி வரை" },
-    "hl_desc": { en: "Advertised option: Up to ₹50 Lakhs without ITR &amp; GST, subject to lender requirements and applicant eligibility.", ta: "ITR &amp; GST இன்றி ₹50 லட்சம் வரை பெறும் வாய்ப்பு (விதிமுறைகளுக்கு உட்பட்டது)." },
+    "hl_amount": { en: "₹5 Lakhs to ₹5 Crores", ta: "₹5 லட்சம் முதல் ₹5 கோடி வரை" },
+    "hl_desc": { en: "Available without ITR &amp; GST for eligible profiles &bull; Approved building plan not required.", ta: "ITR &amp; GST இன்றி கடன் பெறும் வாய்ப்பு &bull; அப்ரூவ்டு பிளான் தேவையில்லை." },
     "hl_li1": { en: "Purchase of ready, under-construction, or resale homes", ta: "புதிய அல்லது கட்டப்பட்டு வரும் வீடுகள் வாங்குதல்" },
     "hl_li2": { en: "Self-construction and home improvement options", ta: "சுய கட்டுமானம் மற்றும் வீடு புதுப்பித்தல் கடன்" },
     "hl_li3": { en: "Tenures extending up to 20 to 30 years (lender dependent)", ta: "20 முதல் 30 ஆண்டுகள் வரை நீண்ட தவணைக்காலம்" },
@@ -771,8 +773,8 @@
 
     "lap_tag": { en: "Mortgage &bull; Business &bull; Personal", ta: "அடமானம் &bull; வணிகம் &bull; தனிநபர்" },
     "lap_title": { en: "Loan Against Property (LAP)", ta: "சொத்து மீதான கடன் (LAP)" },
-    "lap_amount": { en: "₹5 Lakhs to ₹75 Lakhs", ta: "₹5 லட்சம் முதல் ₹75 லட்சம் வரை" },
-    "lap_desc": { en: "Unlock the equity in your existing residential or commercial property for high-value business, education, or liquidity needs.", ta: "உங்கள் குடியிருப்பு அல்லது வணிக சொத்தின் மூலம் வணிகம் அல்லது கல்விக்கான கூடுதல் நிதியைப் பெறுங்கள்." },
+    "lap_amount": { en: "₹5 Lakhs to ₹1.25 Crores", ta: "₹5 லட்சம் முதல் ₹1.25 கோடி வரை" },
+    "lap_desc": { en: "Unlock funds against residential or commercial property &bull; Options without ITR &amp; GST.", ta: "குடியிருப்பு அல்லது வணிக சொத்து மூலம் அதிக நிதி &bull; ITR &amp; GST இன்றி கடன் பெறும் வசதி." },
     "lap_li1": { en: "Secured borrowing against titled property ownership", ta: "பட்டா மற்றும் மூலப்பத்திரம் உள்ள சொத்துகளுக்கு கடன்" },
     "lap_li2": { en: "Fund business expansion, education, or medical needs", ta: "வணிக விரிவாக்கம், கல்வி அல்லது மருத்துவத் தேவைகளுக்கு" },
     "lap_li3": { en: "Retain full ownership and continued occupancy of the property", ta: "சொத்தின் முழு உரிமையையும் நீங்களே வைத்திருக்கலாம்" },
@@ -793,7 +795,7 @@
     "adv_c1_h": { en: "Competitive Interest Rates", ta: "குறைந்த வட்டி விகிதங்கள்" },
     "adv_c1_p": { en: "Assistance in exploring competitive market rates based on your verified income, credit rating, and property appraisal.", ta: "உங்கள் வருமானம் மற்றும் கிரெடிட் ஸ்கோர் அடிப்படையில் சிறந்த வட்டி விகிதங்களைப் பெற வழிகாட்டுகிறோம்." },
     "adv_c2_h": { en: "Higher Loan Amount", ta: "அதிகபட்ச கடன் தொகை" },
-    "adv_c2_p": { en: "Financing ranges up to ₹1 Crore for Home Loans and up to ₹75 Lakhs for Loan Against Property, subject to assessment.", ta: "வீட்டுக் கடனுக்கு ₹1 கோடி வரையிலும், சொத்துக் கடனுக்கு ₹75 லட்சம் வரையிலும் நிதி உதவி." },
+    "adv_c2_p": { en: "Financing ranges up to ₹5 Crores for Home Loans and up to ₹1.25 Crores for Loan Against Property, subject to assessment.", ta: "வீட்டுக் கடனுக்கு ₹5 கோடி வரையிலும், சொத்துக் கடனுக்கு ₹1.25 கோடி வரையிலும் நிதி உதவி." },
     "adv_c3_h": { en: "Flexible Tenure Options", ta: "நெகிழ்வான தவணைக்காலம்" },
     "adv_c3_p": { en: "Structured repayment tenures up to 20 to 30 years to help optimize your monthly EMI and household cash flow.", ta: "மாதாந்திர EMI சுமையை குறைக்க 20 முதல் 30 ஆண்டுகள் வரை நீண்ட கால தவணை வாய்ப்புகள்." },
     "adv_c4_h": { en: "Dedicated Relationship Manager", ta: "பிரத்யேக வாடிக்கையாளர் மேலாளர்" },
@@ -843,12 +845,12 @@
     // Home Loan Page
     "hl_page_eyebrow": { en: "Product Overview &bull; Housing Finance", ta: "சேவை கண்ணோட்டம் &bull; வீட்டுக் கடன்" },
     "hl_page_title": { en: "Make Your Dream Home a Reality", ta: "உங்கள் கனவு இல்லத்தை நனவாக்குங்கள்" },
-    "hl_page_copy": { en: "Home Loan assistance from ₹5 Lakhs to ₹1 Crore. Advertised option of up to ₹50 Lakhs without ITR &amp; GST, subject to lender requirements and applicant profile.", ta: "வீட்டுக் கடன் ₹5 லட்சம் முதல் ₹1 கோடி வரை. ITR &amp; GST இன்றி ₹50 லட்சம் வரை பெரும் வாய்ப்பு (விதிமுறைகளுக்கு உட்பட்டது)." },
+    "hl_page_copy": { en: "Home Loan assistance from ₹5 Lakhs to ₹5 Crores. Options without ITR &amp; GST available &bull; Approved building plan not required for eligible properties.", ta: "வீட்டுக் கடன் ₹5 லட்சம் முதல் ₹5 கோடி வரை. ITR &amp; GST இன்றியும், அப்ரூவ்டு பிளான் இன்றியும் கடன் பெறும் வாய்ப்பு." },
 
     // LAP Page
     "lap_page_eyebrow": { en: "Property-Backed Financing", ta: "சொத்து பிணைய நிதி" },
     "lap_page_title": { en: "Unlock the Value of Your Property", ta: "உங்கள் சொத்தின் மதிப்பை முழுமையாக பயன்படுத்துங்கள்" },
-    "lap_page_copy": { en: "Loan Against Property from ₹5 Lakhs to ₹75 Lakhs. Monetize the built-up equity in your residential or commercial asset while retaining ownership and operational control.", ta: "சொத்து மீதான கடன் ₹5 லட்சம் முதல் ₹75 லட்சம் வரை. சொத்தின் உரிமையை நீங்களே வைத்துக்கொண்டு அதிக நிதி பெறுங்கள்." },
+    "lap_page_copy": { en: "Loan Against Property from ₹5 Lakhs to ₹1.25 Crores. Monetize the built-up equity in your residential or commercial asset with options without ITR &amp; GST.", ta: "சொத்து மீதான கடன் ₹5 லட்சம் முதல் ₹1.25 கோடி வரை. ITR &amp; GST இன்றியும் கடன் பெறும் வாய்ப்பு." },
 
     // Apply Page
     "apply_page_eyebrow": { en: "Eligibility Inquiry &bull; 3-Step Wizard", ta: "தகுதி மதிப்பீடு &bull; 3 எளிய படிகள்" },
