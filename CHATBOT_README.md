@@ -334,7 +334,7 @@ https://platform.openai.com/account/billing/limits
 ## 📞 Support
 
 For issues or questions:
-- Email: support@bklassociation.com
+- Email: teambklassociation0003@gmail.com
 - Phone: 8072294235
 
 ---

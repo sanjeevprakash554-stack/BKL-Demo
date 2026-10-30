@@ -230,16 +230,18 @@
     }
 
     // 6. Contact / Helpline / Location
-    if (msg.includes('contact') || msg.includes('phone') || msg.includes('call') || msg.includes('number') || msg.includes('address') || msg.includes('location') || msg.includes('office') || msg.includes('தொடர்பு')) {
+    if (msg.includes('contact') || msg.includes('phone') || msg.includes('call') || msg.includes('number') || msg.includes('address') || msg.includes('location') || msg.includes('office') || msg.includes('email') || msg.includes('mail') || msg.includes('தொடர்பு')) {
       if (isTa) {
         return `📞 **பிகேஎல் அசோசியேஷன் நேரடி தொடர்பு:**\n\n` +
           `• **தொலைபேசி எண்:** [8072294235](tel:8072294235)\n` +
+          `• **மின்னஞ்சல்:** [teambklassociation0003@gmail.com](mailto:teambklassociation0003@gmail.com)\n` +
           `• **சேவை நேரம்:** திங்கள் முதல் சனி வரை | காலை 9:30 முதல் மாலை 6:30 வரை\n` +
           `• **சேவை பகுதி:** தமிழ்நாடு முழுவதும்\n\n` +
           `கீழே உள்ள 'Talk to Expert' பொத்தானை கிளிக் செய்து உங்கள் விவரங்களை அனுப்பினால் எங்கள் ஆலோசகர் உங்களை அழைப்பார்.`;
       }
       return `📞 **BKL Association Direct Advisory Helpline:**\n\n` +
         `• **Direct Phone:** [8072294235](tel:8072294235)\n` +
+        `• **Email:** [teambklassociation0003@gmail.com](mailto:teambklassociation0003@gmail.com)\n` +
         `• **Business Hours:** Monday to Saturday | 9:30 AM to 6:30 PM (IST)\n` +
         `• **Coverage Area:** Serving clients across Tamil Nadu\n\n` +
         `Click the **Talk to Expert** button below or call us directly right now!`;
@@ -249,7 +251,6 @@
     if (isTa) {
       return `வணக்கம்! 🙏 பிகேஎல் அசோசியேஷன் கடன் ஆலோசனைக்கு வரவேற்கிறோம்.\n\n` +
         `நாங்கள் உங்களுக்கு எவ்வாறு உதவ முடியும்?\n` +
-        `• **வீட்டுக் கடன்** (₹5L முதல் ₹1Cr வரை)\n` +
         `• **வீட்டுக் கடன்** (₹5L முதல் ₹5 கோடி வரை - பிளான் தேவையில்லை)\n` +
         `• **சொத்து மீதான கடன்** (₹5L முதல் ₹1.25 கோடி வரை)\n` +
         `• **ITR & GST இன்றி கடன் வாய்ப்புகள்**\n` +
