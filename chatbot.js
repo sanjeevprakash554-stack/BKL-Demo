@@ -191,6 +191,24 @@
         `Call **8072294235** for guidance on your specific profile.`;
     }
 
+    // Terms & Conditions queries
+    if (msg.includes('term') || msg.includes('condition') || msg.includes('policy') || msg.includes('legal') || msg.includes('விதிமுறை')) {
+      if (isTa) {
+        return `📜 **விதிமுறைகள் மற்றும் நிபந்தனைகள் (Terms & Conditions):**\n\n` +
+          `• பிகேஎல் அசோசியேஷன் ஒரு கடன் ஆலோசனை மற்றும் வழிகாட்டுதல் நிறுவனம். நாங்கள் வங்கிகள் மற்றும் நிதி நிறுவனங்களுடன் உங்களை இணைக்கிறோம்.\n` +
+          `• கடன் ஒப்புதல், வட்டி விகிதம் மற்றும் தவணைகள் வங்கியின் தணிக்கைக்கு உட்பட்டது.\n` +
+          `• வீட்டுக் கடன்: ₹5 லட்சம் முதல் ₹5 கோடி வரை (அப்ரூவ்டு பிளான் தேவையில்லை*).\n` +
+          `• சொத்துக் கடன்: ₹5 லட்சம் முதல் ₹1.25 கோடி வரை (ITR/GST இன்றியும் பெறலாம்*).\n\n` +
+          `முழுமையான விவரங்களுக்கு எங்கள் [விதிமுறைகள் பக்கத்தை (Terms)](terms.html) பார்க்கவும் அல்லது அழைக்கவும்: **8072294235**.`;
+      }
+      return `📜 **BKL Association Terms & Conditions Summary:**\n\n` +
+        `• BKL Association functions as an independent loan facilitator and advisory service connecting borrowers to banks/HFCs across Tamil Nadu.\n` +
+        `• All credit decisions, sanction terms, interest rates, and disbursements are decided exclusively by the participating lending institutions.\n` +
+        `• Home Loans (₹5L to ₹5Cr) with Building Plan Not Required* for eligible properties.\n` +
+        `• Loan Against Property (₹5L to ₹1.25Cr) with options without ITR & GST*.\n\n` +
+        `Read our full [Terms and Conditions](terms.html) or speak with our team directly at **8072294235**.`;
+    }
+
     // 5. Eligibility conditions
     if (msg.includes('eligib') || msg.includes('cibil') || msg.includes('criteria') || msg.includes('salary') || msg.includes('தகுதி')) {
       if (isTa) {
