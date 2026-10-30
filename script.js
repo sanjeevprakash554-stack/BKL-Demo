@@ -748,7 +748,7 @@
 
     // Index Hero
     "hero_eyebrow": { en: "BKL Association &bull; Mortgage &amp; Loan Advisory", ta: "பிகேஎல் அசோசியேஷன் &bull; கடன் ஆலோசனை சேவை" },
-    "hero_title": { en: "Your Dream Home...<br>Now Within Reach!", ta: "உங்கள் கனவு இல்லம்...<br>இப்போது உங்கள் கைக்கெட்டும் தூரத்தில்!" },
+    "hero_title": { en: "Your Goals | Our Support | Better Tomorrow", ta: "உங்கள் இலக்குகள் | எங்கள் ஆதரவு | சிறந்த எதிர்காலம்" },
     "hero_copy": { en: "Explore Home Loan and Loan Against Property options with guidance tailored to your financial needs.", ta: "உங்கள் நிதித் தேவைகளுக்கு ஏற்ப வடிவமைக்கப்பட்ட வழிகாட்டுதலுடன் வீட்டுக் கடன் மற்றும் சொத்து மீதான கடன் விருப்பங்களை அறியுங்கள்." },
     "pill_hl": { en: "Home Loan: ₹5 Lakhs to ₹5 Crores", ta: "வீட்டுக் கடன்: ₹5 லட்சம் முதல் ₹5 கோடி வரை" },
     "pill_lap": { en: "LAP: ₹5 Lakhs to ₹1.25 Crores", ta: "சொத்துக் கடன்: ₹5 லட்சம் முதல் ₹1.25 கோடி வரை" },
