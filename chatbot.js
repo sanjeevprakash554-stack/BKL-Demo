@@ -12,8 +12,8 @@
     if (typeof window !== 'undefined' && window.BKL_API_BASE) {
       apiBase = String(window.BKL_API_BASE).replace(/\/$/, '');
     } else if (typeof window !== 'undefined' && window.location) {
-      if (window.location.protocol === 'file:' || (window.location.hostname === 'localhost' && window.location.port !== '5000')) {
-        apiBase = 'http://localhost:5000';
+      if (window.location.protocol === 'file:' || ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port !== '5000')) {
+        apiBase = 'http://' + (window.location.hostname || 'localhost') + ':5000';
       }
     }
   } catch (e) {}
@@ -585,7 +585,8 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             message: message,
-            session_id: getSessionId()
+            session_id: getSessionId(),
+            lang: getCurrentLang()
           }),
           signal: controller.signal
         });

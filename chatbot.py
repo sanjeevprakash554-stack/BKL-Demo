@@ -280,11 +280,18 @@ def call_openai_chat(messages_list, api_key):
     return payload["choices"][0]["message"]["content"]
 
 
-def generate_fallback_chat_reply(raw_message):
+def generate_fallback_chat_reply(raw_message, ui_lang="en"):
     msg = raw_message.lower()
-    is_ta = bool(re.search(r"[\u0B80-\u0BFF]", raw_message))
+    is_tanglish = any(
+        w in msg
+        for w in (
+            "veedu", "veetu", "veetuku", "kadan", "evlo", "evalavu", "venum", "epdi",
+            "sollunga", "kadai", "sothu", "pathi", "kidaikum", "enna document", "vatti"
+        )
+    )
+    is_ta = (ui_lang == "ta") or bool(re.search(r"[\u0B80-\u0BFF]", raw_message))
 
-    if any(k in msg for k in ("product", "all loan", "what loans", "offer", "கடன் வகை")):
+    if any(k in msg for k in ("product", "all loan", "what loans", "offer", "கடன் வகை", "loan pathi", "ella loan")):
         if is_ta:
             return (
                 "பிகேஎல் அசோசியேஷன் 7 நிதி தயாரிப்புகளில் ஆலோசனை வழங்குகிறது:\n"
@@ -309,37 +316,133 @@ def generate_fallback_chat_reply(raw_message):
             "Call 8072294235 or visit apply.html to submit an enquiry."
         )
 
-    if "personal" in msg or "தனிநபர்" in msg:
+    if any(k in msg for k in ("balance transfer", "transfer", "refinance", "பேலன்ஸ்")):
+        if "lap" in msg or "against property" in msg or "சொத்து" in msg or "sothu" in msg:
+            if is_ta:
+                return (
+                    "LAP பேலன்ஸ் டிரான்ஸ்ஃபர்: ஏற்கனவே உள்ள சொத்து மீதான கடனை (LAP) மற்றொரு வங்கிக்கு மாற்றுவதற்கான ஆலோசனை "
+                    "மற்றும் மாதிரி ஒப்பீட்டு கால்குலேட்டரை வழங்குகிறோம். வட்டி சேமிப்பு மற்றும் ஒப்புதல் வங்கி மதிப்பீட்டிற்கு உட்பட்டது. "
+                    "தொடர்புக்கு: 8072294235."
+                )
+            return (
+                "LAP Balance Transfer allows refinancing your existing Loan Against Property to explore revised terms. "
+                "Savings are indicative estimates only and depend strictly on property valuation and lender policy. "
+                "Call 8072294235 or visit lap-balance-transfer.html."
+            )
+        if is_ta:
+            return (
+                "வீட்டுக் கடன் பேலன்ஸ் டிரான்ஸ்ஃபர்: ஏற்கனவே உள்ள வீட்டுக் கடனை மாற்றும் வசதிக்கான ஆலோசனை மற்றும் EMI ஒப்பீட்டு "
+                "கால்குலேட்டர் வழங்குகிறோம். வட்டி சேமிப்பு வங்கி மதிப்பீட்டிற்கு உட்பட்டது. தொடர்புக்கு: 8072294235."
+            )
+        return (
+            "We facilitate enquiries for both Home Loan Balance Transfer and LAP Balance Transfer. "
+            "Interest savings and terms are indicative estimates only and depend strictly on lender assessment. "
+            "Call 8072294235 or visit home-loan-balance-transfer.html."
+        )
+
+    if any(k in msg for k in ("personal", "தனிநபர்", "thaninabar")):
+        if is_ta:
+            return (
+                "தனிநபர் கடன் (Personal Loan): ₹5 லட்சம் – ₹25 லட்சம் வரை மாத சம்பளம் பெறுவோர், சுயதொழில் வல்லுநர்கள் மற்றும் "
+                "வணிக உரிமையாளர்களுக்கு சொத்து அடமானமின்றி வழங்கப்படுகிறது (வங்கி தகுதிக்கு உட்பட்டது). அழைக்கவும்: 8072294235."
+            )
+        if is_tanglish:
+            return (
+                "Personal Loan ₹5 Lakhs – ₹25 Lakhs kidaikum (salaried & self-employed-ku, property collateral illama). "
+                "Eligibility & documents-ku 8072294235 call pannunga allathu personal-loan.html paarunga."
+            )
         return (
             "Personal Loan covers ₹5 Lakhs – ₹25 Lakhs for salaried employees, self-employed professionals, "
             "and business owners, subject to lender underwriting. Call 8072294235 or visit personal-loan.html."
         )
-    if "balance transfer" in msg or "பேலன்ஸ்" in msg:
-        return (
-            "We facilitate enquiries for both Home Loan Balance Transfer and LAP Balance Transfer. "
-            "Interest savings and terms are indicative estimates only and depend strictly on lender assessment. "
-            "Call 8072294235 for assistance."
-        )
-    if "commercial purchase" in msg or "commercial property purchase" in msg:
+
+    if any(k in msg for k in ("commercial purchase", "commercial property purchase", "shop loan", "kadai")):
+        if is_ta:
+            return (
+                "வணிக சொத்து கொள்முதல் கடன்: வணிக கட்டிடம் அல்லது கடை வாங்க விரும்புகிறீர்களா? நிலையான குறைந்தபட்ச/அதிகபட்ச வரம்பு இல்லை; "
+                "கடன் தொகை சொத்து மதிப்பு மற்றும் வங்கி தகுதிக்கு உட்பட்டது. விவரங்களுக்கு: 8072294235."
+            )
         return (
             "Looking to purchase a commercial property? BKL Association can help you explore suitable financing "
             "options based on property value, applicant eligibility and lender requirements. Loan amount is subject to "
             "property valuation and lender eligibility. Call 8072294235 for details."
         )
-    if "commercial mortgage" in msg or "commercial" in msg or "வணிக" in msg:
+
+    if any(k in msg for k in ("commercial mortgage", "commercial", "வணிக")):
+        if is_ta:
+            return (
+                "வணிக அடமானக் கடன் (Commercial Mortgage): உங்கள் வணிக சொத்தின் மீது நிதி பெறுவதற்கு நிலையான கடன் வரம்பு இல்லை; "
+                "கடன் தொகை சொத்து மதிப்பீடு, வங்கி கொள்கை மற்றும் விண்ணப்பதாரர் தகுதிக்கு உட்பட்டது. அழைக்கவும்: 8072294235."
+            )
         return (
             "Unlock the financial potential of your commercial property. Explore mortgage financing options with BKL "
             "Association, subject to property valuation, lender policy and applicant eligibility. Call 8072294235."
         )
-    if "home loan" in msg or "வீட்டு" in msg:
+
+    if any(k in msg for k in ("home loan", "வீட்டு", "veedu", "veetu", "veetuku")):
+        if is_ta:
+            return (
+                "வீட்டுக் கடன்: ₹5 லட்சம் – ₹5 கோடி வரை சம்பளம் பெறுவோர் மற்றும் சுயதொழில் செய்வோருக்கு வழங்குகிறோம். "
+                "தகுதியான விண்ணப்பதாரர்களுக்கு ITR/GST மற்றும் கட்டிடத் திட்ட அனுமதி இல்லாத விருப்பங்களும் வங்கி விதிமுறைகளுக்கு ஏற்ப "
+                "பரிசீலிக்கப்படும். அழைக்கவும்: 8072294235."
+            )
+        if is_tanglish:
+            return (
+                "Home Loan ₹5 Lakhs – ₹5 Crores range-la iruku (salaried & self-employed-ku). Eligible applicants-ku without "
+                "ITR/GST & building plan options lender policy-ku etra mari irukkum. Call 8072294235 or visit apply.html."
+            )
         return (
             "Home Loan range is ₹5 Lakhs – ₹5 Crores for salaried and self-employed applicants, including options "
             "without ITR/GST or building plan where applicable (subject to lender policy). Call 8072294235."
         )
-    if "lap" in msg or "against property" in msg or "சொத்து" in msg:
+
+    if any(k in msg for k in ("lap", "against property", "சொத்து", "sothu")):
+        if is_ta:
+            return (
+                "சொத்து மீதான கடன் (LAP): ₹5 லட்சம் – ₹1.25 கோடி வரை குடியிருப்பு மற்றும் வணிக சொத்துக்கள் மீது வழங்குகிறோம் "
+                "(சொத்து மதிப்பீடு மற்றும் திருப்பிச் செலுத்தும் தகுதிக்கு உட்பட்டது). அழைக்கவும்: 8072294235."
+            )
+        if is_tanglish:
+            return (
+                "Loan Against Property (LAP) ₹5 Lakhs – ₹1.25 Crores varai residential & commercial property meedhu kidaikum, "
+                "property valuation & repayment eligibility base panni. Call 8072294235."
+            )
         return (
             "Loan Against Property (LAP) covers ₹5 Lakhs – ₹1.25 Crores against eligible residential or commercial "
             "properties, subject to valuation and repayment eligibility. Call 8072294235."
+        )
+
+    if any(k in msg for k in ("document", "kyc", "ஆவணம்", "ஆவணங்கள்", "enna document")):
+        if is_ta:
+            return (
+                "பொதுவான ஆவணங்கள்: PAN, ஆதார், 6 மாத வங்கி கணக்கு அறிக்கை, சம்பளச் சீட்டு / வருமான ஆதாரம் மற்றும் சொத்து ஆவணங்கள் "
+                "(வகை & வங்கி விதிகளுக்கு ஏற்ப மாறுபடும்). விவரங்களுக்கு: 8072294235."
+            )
+        return (
+            "Typical checklist: PAN, Aadhaar, latest 6 months bank statements, salary slips or business/income proof, "
+            "and property title papers where applicable (subject to lender requirements). Call 8072294235."
+        )
+
+    if any(k in msg for k in ("contact", "phone", "call", "email", "தொடர்பு", "apply", "epdi")):
+        if is_ta:
+            return (
+                "தொடர்பு கொள்ள: தொலைபேசி 8072294235 | மின்னஞ்சல் teambklassociation0003@gmail.com | "
+                "திங்கள்–சனி காலை 9:30 – மாலை 6:30. ஆன்லைனில் விண்ணப்பிக்க apply.html பக்கத்தைப் பயன்படுத்தவும்."
+            )
+        return (
+            "You can apply online at apply.html or reach BKL Association directly at 8072294235 or "
+            "teambklassociation0003@gmail.com (Mon–Sat, 9:30 AM – 6:30 PM IST)."
+        )
+
+    if is_ta:
+        return (
+            "வணக்கம்! பிகேஎல் அசோசியேஷன்: வீட்டுக் கடன் (₹5L–₹5Cr), LAP (₹5L–₹1.25Cr), தனிநபர் கடன் (₹5L–₹25L), "
+            "பேலன்ஸ் டிரான்ஸ்ஃபர் மற்றும் வணிக சொத்து கடன்களில் ஆலோசனை வழங்குகிறோம். அழைக்கவும்: 8072294235."
+        )
+    if is_tanglish:
+        return (
+            "Vanakkam! BKL Association Home Loan (₹5L–₹5Cr), LAP (₹5L–₹1.25Cr), Personal Loan (₹5L–₹25L), Balance Transfer "
+            "& Commercial Finance-la help panrom. Enna loan venum nu sollunga allathu 8072294235 call pannunga."
         )
     return (
         "Thank you for contacting BKL Association. We assist with Home Loan, LAP, Personal Loan, Balance Transfers, "
@@ -541,6 +644,7 @@ def chat():
     data = request.get_json(silent=True) or {}
     user_message = sanitize_text(data.get("message"), max_len=500)
     session_id = sanitize_text(data.get("session_id") or "default", max_len=80)
+    ui_lang = sanitize_text(data.get("lang") or "en", max_len=10).lower()
 
     if not user_message:
         return jsonify({"error": "Message cannot be empty."}), 400
@@ -578,9 +682,9 @@ def chat():
         try:
             bot_message = call_openai_chat(history_snapshot, api_key)
         except Exception:
-            bot_message = generate_fallback_chat_reply(user_message)
+            bot_message = generate_fallback_chat_reply(user_message, ui_lang=ui_lang)
     else:
-        bot_message = generate_fallback_chat_reply(user_message)
+        bot_message = generate_fallback_chat_reply(user_message, ui_lang=ui_lang)
 
     with _CHAT_LOCK:
         conversations[session_id].append({"role": "assistant", "content": bot_message})
