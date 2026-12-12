@@ -135,10 +135,11 @@
   font-size: 18px;
 }
 
-.chat-title {
+.chat-header .chat-title {
   font-size: 16px;
   font-weight: 600;
   margin: 0;
+  color: #FFFFFF;
 }
 
 .chat-status {

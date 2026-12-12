@@ -6,10 +6,21 @@
 (function() {
   'use strict';
 
-  // Configuration
+  // Configuration (supports optional window.BKL_API_BASE or relative same-origin in production)
+  var apiBase = '';
+  try {
+    if (typeof window !== 'undefined' && window.BKL_API_BASE) {
+      apiBase = String(window.BKL_API_BASE).replace(/\/$/, '');
+    } else if (typeof window !== 'undefined' && window.location) {
+      if (window.location.protocol === 'file:' || (window.location.hostname === 'localhost' && window.location.port !== '5000')) {
+        apiBase = 'http://localhost:5000';
+      }
+    }
+  } catch (e) {}
+
   const CONFIG = {
-    API_URL: 'http://localhost:5000/api/chat',
-    LEAD_API_URL: 'http://localhost:5000/api/save-lead',
+    API_URL: apiBase + '/api/chat',
+    LEAD_API_URL: apiBase + '/api/save-lead',
     SESSION_KEY: 'bkl_chat_session',
     LEADS_KEY: 'bkl_leads',
     MAX_RETRIES: 2,
@@ -86,79 +97,201 @@
     // 1. EMI Calculation Request
     var isEmi = msg.includes('emi') || msg.includes('calculate') || msg.includes('மாத தவணை') || msg.includes('கணக்கிடு');
     if (isEmi) {
-      var amountMatch = msg.match(/(\d+(?:\.\d+)?)\s*(?:lakh|lac|l|லட்சம்)/i);
+      var croreMatch = msg.match(/(\d+(?:\.\d+)?)\s*(?:crores?|cr|கோடி)/i);
+      var lakhMatch = msg.match(/(\d+(?:\.\d+)?)\s*(?:lakhs?|lacs?|l\b|லட்சம்)/i);
       var rateMatch = msg.match(/(\d+(?:\.\d+)?)\s*%/);
-      var tenureMatch = msg.match(/(\d+)\s*(?:year|yr|ஆண்டு|வருடம்)/i);
+      var tenureMatch = msg.match(/(\d+)\s*(?:years?|yrs?|ஆண்டு|வருடம்)/i);
 
-      var amount = amountMatch ? parseFloat(amountMatch[1]) * 100000 : 3000000;
-      var rate = rateMatch ? parseFloat(rateMatch[1]) : 8.5;
+      var amount = 3000000;
+      if (croreMatch) {
+        amount = parseFloat(croreMatch[1]) * 10000000;
+      } else if (lakhMatch) {
+        amount = parseFloat(lakhMatch[1]) * 100000;
+      }
+      var rate = rateMatch ? parseFloat(rateMatch[1]) : 9.0;
       var tenure = tenureMatch ? parseInt(tenureMatch[1], 10) : 20;
 
       var res = calculateEMI(amount, rate, tenure);
 
       if (isTa) {
-        return `📊 **EMI கணக்கீடு விவரம்:**\n` +
+        return `📊 **மாதிரி EMI கணக்கீடு விவரம்:**\n` +
           `• **கடன் தொகை:** ${formatINR(amount)}\n` +
-          `• **வட்டி விகிதம்:** ${rate}% p.a.\n` +
+          `• **மாதிரி வட்டி விகிதம்:** ${rate}% p.a.\n` +
           `• **தவணைக்காலம்:** ${tenure} ஆண்டுகள் (${tenure * 12} மாதங்கள்)\n\n` +
           `💰 **மாதாந்திர EMI: ${formatINR(res.emi)}**\n` +
           `• மொத்த வட்டி: ${formatINR(res.totalInterest)}\n` +
           `• மொத்த திருப்பிச் செலுத்தும் தொகை: ${formatINR(res.totalPayment)}\n\n` +
-          `*குறிப்பு: இது மாதிரி மதிப்பீடு. இறுதி ஒப்புதல் மற்றும் வட்டி வங்கிகளின் விதிமுறைகளுக்கு உட்பட்டது.*\n` +
-          `நேரடியாக பேச அழைக்கவும்: **8072294235** அல்லது கீழே உள்ள படிவத்தில் தொடர்பு கொள்ளவும்.`;
+          `*குறிப்பு: இது மாதிரி மதிப்பீடு மட்டுமே. இறுதி ஒப்புதல் மற்றும் வட்டி வங்கிகளின் விதிமுறைகளுக்கு உட்பட்டது.*\n` +
+          `விரிவான கணிப்புகளுக்கு எங்கள் [கடன் கால்குலேட்டரை](index.html#calculator) பயன்படுத்தவும் அல்லது **8072294235** என்ற எண்ணை அழைக்கவும்.`;
       }
 
-      return `📊 **Hypothetical EMI Calculation:**\n` +
+      return `📊 **Indicative EMI Calculation:**\n` +
         `• **Loan Amount:** ${formatINR(amount)}\n` +
-        `• **Interest Rate:** ${rate}% p.a.\n` +
+        `• **Illustrative Rate:** ${rate}% p.a.\n` +
         `• **Tenure:** ${tenure} Years (${tenure * 12} months)\n\n` +
-        `💰 **Monthly EMI: ${formatINR(res.emi)}**\n` +
+        `💰 **Estimated Monthly EMI: ${formatINR(res.emi)}**\n` +
         `• Total Interest: ${formatINR(res.totalInterest)}\n` +
         `• Total Repayment: ${formatINR(res.totalPayment)}\n\n` +
-        `*Note: Indicative estimate. Exact interest rates and sanctions are determined by the participating lending institution.*\n` +
-        `Need custom eligibility evaluation? Call our advisory helpline directly at **8072294235**.`;
+        `*Note: Mathematical estimate only. Actual interest rates and sanctions depend strictly on lender policy.*\n` +
+        `Explore all calculators in our [Calculator Suite](index.html#calculator) or call **8072294235**.`;
     }
 
-    // 2. Home Loan queries
+    // 2. All 7 Products Overview
+    if (msg.includes('product') || msg.includes('all loan') || msg.includes('what do you offer') || msg.includes('what loans') || msg.includes('services') || msg.includes('கடன் வகைகள்') || msg.includes('சேவைகள்')) {
+      if (isTa) {
+        return `🏦 **பிகேஎல் அசோசியேஷன் – 7 நிதி தயாரிப்புகள்:**\n\n` +
+          `1. **வீட்டுக் கடன் (Home Loan):** ₹5 லட்சம் – ₹5 கோடி\n` +
+          `2. **சொத்து மீதான கடன் (LAP):** ₹5 லட்சம் – ₹1.25 கோடி\n` +
+          `3. **தனிநபர் கடன் (Personal Loan):** ₹5 லட்சம் – ₹25 லட்சம்\n` +
+          `4. **வீட்டுக் கடன் பேலன்ஸ் டிரான்ஸ்ஃபர்:** ஏற்கனவே உள்ள வீட்டுக் கடனை மாற்றும் வசதி\n` +
+          `5. **LAP பேலன்ஸ் டிரான்ஸ்ஃபர்:** சொத்துக் கடனை மறுசீரமைப்பு செய்யும் வசதி\n` +
+          `6. **வணிக சொத்து கொள்முதல் கடன்:** சொத்து மதிப்பு மற்றும் தகுதிக்கு ஏற்ப (நிலையான வரம்பு இல்லை)\n` +
+          `7. **வணிக அடமானக் கடன் (Commercial Mortgage):** சொத்து மதிப்பு மற்றும் தகுதிக்கு ஏற்ப (நிலையான வரம்பு இல்லை)\n\n` +
+          `அனைத்து விவரங்களுக்கும் [கடன் தயாரிப்புகள்](products.html) பக்கத்தைப் பார்க்கவும் அல்லது [விண்ணப்பிக்கவும்](apply.html).`;
+      }
+      return `🏦 **BKL Association — 7 Financial Products:**\n\n` +
+        `1. **Home Loan:** ₹5 Lakhs – ₹5 Crores ([Details](home-loan.html))\n` +
+        `2. **Loan Against Property (LAP):** ₹5 Lakhs – ₹1.25 Crores ([Details](lap.html))\n` +
+        `3. **Personal Loan:** ₹5 Lakhs – ₹25 Lakhs ([Details](personal-loan.html))\n` +
+        `4. **Home Loan Balance Transfer:** Refinance existing home loan ([Details](home-loan-balance-transfer.html))\n` +
+        `5. **LAP Balance Transfer:** Refinance existing LAP ([Details](lap-balance-transfer.html))\n` +
+        `6. **Commercial Property Purchase:** Contact for Loan Amount & Eligibility ([Details](commercial-property-purchase.html))\n` +
+        `7. **Commercial Mortgage:** Contact for Loan Amount & Eligibility ([Details](commercial-mortgage.html))\n\n` +
+        `Browse our [Product Catalogue](products.html) or [Apply Online](apply.html).`;
+    }
+
+    // 3. Home Loan Balance Transfer (must match before generic Home Loan)
+    if ((msg.includes('balance transfer') || msg.includes('transfer') || msg.includes('refinance') || msg.includes('பேலன்ஸ் டிரான்ஸ்ஃபர்')) && (msg.includes('home') || msg.includes('housing') || msg.includes('வீட்டு') || !msg.includes('lap'))) {
+      if (msg.includes('lap') || msg.includes('property') || msg.includes('சொத்து')) {
+        if (isTa) {
+          return `🔄 **LAP பேலன்ஸ் டிரான்ஸ்ஃபர் (LAP Balance Transfer):**\n\n` +
+            `• உங்கள் தற்போதைய சொத்து மீதான கடனை (LAP) மற்றொரு வங்கி/NBFC-க்கு மாற்றுவது குறித்து ஆலோசிக்கலாம்.\n` +
+            `• மாதாந்திர EMI மற்றும் தவணைக்கால விருப்பங்களை ஒப்பிட்டுப் பார்க்க உதவுகிறோம்.\n` +
+            `• *குறிப்பு: வட்டி சேமிப்பு அல்லது கடன் ஒப்புதலுக்கு உத்தரவாதம் அளிக்கப்படுவதில்லை; இது சொத்து மதிப்பு மற்றும் தகுதியைச் சார்ந்தது.*\n\n` +
+            `[LAP Balance Transfer பக்கம்](lap-balance-transfer.html) | [விண்ணப்பிக்க](apply.html?product=LAP%20Balance%20Transfer)`;
+        }
+        return `🔄 **LAP Balance Transfer:**\n\n` +
+          `• Explore transferring your existing Loan Against Property to another lender to compare EMI and repayment options.\n` +
+          `• No fixed loan amount published — assessed on existing balance, property valuation, and lender eligibility.\n` +
+          `• Use our indicative comparison calculator without any guaranteed interest savings.\n\n` +
+          `View [LAP Balance Transfer](lap-balance-transfer.html) or [Apply Now](apply.html?product=LAP%20Balance%20Transfer).`;
+      }
+      if (isTa) {
+        return `🔄 **வீட்டுக் கடன் பேலன்ஸ் டிரான்ஸ்ஃபர் (Home Loan Balance Transfer):**\n\n` +
+          `• உங்கள் தற்போதைய வீட்டுக் கடனை வேறொரு வங்கி/NBFC-க்கு மாற்றுவதன் மூலம் சாத்தியமான EMI மாற்றங்கள் மற்றும் தவணைக்கால விருப்பங்களை ஆராயலாம்.\n` +
+          `• *குறிப்பு: வட்டி சேமிப்பு அல்லது கடன் ஒப்புதல் வங்கியின் விதிமுறைகளுக்கு உட்பட்டது; உத்தரவாதம் இல்லை.*\n\n` +
+          `[Home Loan Balance Transfer பக்கம்](home-loan-balance-transfer.html) | [விண்ணப்பிக்க](apply.html?product=Home%20Loan%20Balance%20Transfer)`;
+      }
+      return `🔄 **Home Loan Balance Transfer:**\n\n` +
+        `• Enquire about transferring your existing Home Loan to another lender to review indicative EMI differences and revised tenures.\n` +
+        `• Includes an indicative comparison calculator with break-even estimation.\n` +
+        `• Interest savings and approval depend strictly on lender assessment and are never guaranteed.\n\n` +
+        `View [Home Loan Balance Transfer](home-loan-balance-transfer.html) or [Apply Now](apply.html?product=Home%20Loan%20Balance%20Transfer).`;
+    }
+
+    // 4. LAP Balance Transfer (explicit LAP BT query)
+    if ((msg.includes('lap balance') || msg.includes('lap bt') || msg.includes('lap transfer')) || (msg.includes('lap') && msg.includes('transfer'))) {
+      if (isTa) {
+        return `🔄 **LAP பேலன்ஸ் டிரான்ஸ்ஃபர்:**\n\n` +
+          `• ஏற்கனவே உள்ள சொத்துக் கடனை மாற்றுவதற்கான தகுதி, சொத்து மதிப்பீடு மற்றும் EMI ஒப்பீட்டைப் பெறலாம்.\n` +
+          `• [விவரங்கள் பார்க்க](lap-balance-transfer.html) அல்லது அழைக்கவும்: **8072294235**.`;
+      }
+      return `🔄 **LAP Balance Transfer:**\n\n` +
+        `• Refinance options for existing Loans Against Property based on property valuation and lender eligibility.\n` +
+        `• Try the indicative calculator on [LAP Balance Transfer](lap-balance-transfer.html) or [Apply Online](apply.html?product=LAP%20Balance%20Transfer).`;
+    }
+
+    // 5. Commercial Property Purchase (NO fixed amount rule!)
+    if (msg.includes('commercial property purchase') || msg.includes('commercial purchase') || msg.includes('buy commercial') || msg.includes('shop loan') || msg.includes('office purchase') || msg.includes('வணிக சொத்து கொள்முதல்')) {
+      if (isTa) {
+        return `🏢 **வணிக சொத்து கொள்முதல் கடன் (Commercial Property Purchase):**\n\n` +
+          `• வணிக கடைகள், அலுவலக இடங்கள் மற்றும் வணிக கட்டிடங்கள் வாங்குவதற்கான நிதி வழிகாட்டுதல்.\n` +
+          `• *கடன் தொகை:* சொத்து மதிப்பு மற்றும் விண்ணப்பதாரரின் தகுதியைச் சார்ந்தது — நிலையான குறைந்தபட்ச/அதிகபட்ச வரம்பு நிர்ணயிக்கப்படவில்லை.\n\n` +
+          `[விவரங்கள் பார்க்க](commercial-property-purchase.html) | [விண்ணப்பிக்க](apply.html?product=Commercial%20Property%20Purchase)`;
+      }
+      return `🏢 **Commercial Property Purchase:**\n\n` +
+        `• Looking to purchase a commercial property? BKL Association can help you explore suitable financing options based on property value, applicant eligibility and lender requirements.\n` +
+        `• Eligible properties: Commercial shops, office spaces, business buildings, and commercial units.\n` +
+        `• **Loan Amount:** No fixed minimum or maximum published — loan amount is subject to property valuation and lender eligibility.\n\n` +
+        `View [Commercial Property Purchase](commercial-property-purchase.html) or [Contact Us for Details](apply.html?product=Commercial%20Property%20Purchase).`;
+    }
+
+    // 6. Commercial Mortgage (NO fixed amount rule!)
+    if (msg.includes('commercial mortgage') || (msg.includes('commercial') && msg.includes('mortgage')) || msg.includes('வணிக அடமானம்') || msg.includes('வணிக சொத்து')) {
+      if (isTa) {
+        return `🏛️ **வணிக அடமானக் கடன் (Commercial Mortgage):**\n\n` +
+          `• உங்கள் சொந்த வணிக சொத்தின் மீது அடமான நிதி விருப்பங்களை ஆராயுங்கள்.\n` +
+          `• *கடன் தொகை:* சொத்து மதிப்பீடு, வங்கி கொள்கை மற்றும் தகுதியைச் சார்ந்தது (நிலையான வரம்பு இல்லை).\n\n` +
+          `[விவரங்கள் பார்க்க](commercial-mortgage.html) | [விண்ணப்பிக்க](apply.html?product=Commercial%20Mortgage)`;
+      }
+      return `🏛️ **Commercial Mortgage:**\n\n` +
+        `• Unlock the financial potential of your commercial property with mortgage financing options subject to property valuation and lender eligibility.\n` +
+        `• **Loan Amount:** No fixed minimum or maximum published — loan amount is subject to property valuation, lender policy and applicant eligibility.\n\n` +
+        `View [Commercial Mortgage](commercial-mortgage.html) or [Enquire Online](apply.html?product=Commercial%20Mortgage).`;
+    }
+
+    // 7. Personal Loan (₹5 Lakhs – ₹25 Lakhs)
+    if (msg.includes('personal loan') || msg.includes('personal') || msg.includes('தனிநபர் கடன்')) {
+      if (isTa) {
+        return `💼 **தனிநபர் கடன் (Personal Loan):**\n\n` +
+          `• **உறுதிசெய்யப்பட்ட கடன் வரம்பு:** ₹5 லட்சம் முதல் ₹25 லட்சம் வரை\n` +
+          `• **தகுதியானவர்கள்:** மாத சம்பளம் பெறுவோர், சுயதொழில் நிபுணர்கள் மற்றும் வணிக உரிமையாளர்கள்\n` +
+          `• சொத்து அடமானம் இல்லாமல் வருமானம் மற்றும் கிரெடிட் தகுதியின் அடிப்படையில்.\n\n` +
+          `[Personal Loan பக்கம்](personal-loan.html) | [விண்ணப்பிக்க](apply.html?product=Personal%20Loan)`;
+      }
+      return `💼 **Personal Loan Solutions:**\n\n` +
+        `• **Confirmed Loan Range:** ₹5 Lakhs – ₹25 Lakhs\n` +
+        `• **Target Customers:** Salaried Employees, Self-Employed Professionals & Business Owners\n` +
+        `• Collateral-free options evaluated on verifiable income and lender guidelines (no guaranteed approval or pre-promised rates).\n\n` +
+        `Visit [Personal Loan](personal-loan.html), estimate EMIs on our [Calculator](index.html?tool=personal#calculator), or [Apply Now](apply.html?product=Personal%20Loan).`;
+    }
+
+    // 8. How to apply queries
+    if (msg.includes('how to apply') || msg.includes('how can i apply') || msg.includes('apply') || msg.includes('விண்ணப்பி')) {
+      if (isTa) {
+        return `📝 **பிகேஎல் அசோசியேஷனில் எவ்வாறு விண்ணப்பிப்பது?**\n\n` +
+          `1. எங்கள் [ஆன்லைன் விண்ணப்பப் படிவம்](apply.html) மூலம் 7 கடன்களில் ஒன்றைத் தேர்ந்தெடுக்கவும்.\n` +
+          `2. உங்கள் விவரங்களைச் சமர்ப்பித்து தனித்துவமான Enquiry Reference ID-ஐப் பெறவும்.\n` +
+          `3. அல்லது நேரடியாக **8072294235** என்ற எண்ணில் அழைக்கவும் / [WhatsApp](https://wa.me/918072294235) செய்யவும்.`;
+      }
+      return `📝 **How to Apply with BKL Association:**\n\n` +
+        `1. Open our [Online Eligibility & Application Wizard](apply.html) and choose from all 7 loan products.\n` +
+        `2. Fill in your details to receive an instant Enquiry Reference ID.\n` +
+        `3. Alternatively, submit an enquiry directly on any product page, or call **8072294235** / email **teambklassociation0003@gmail.com**.`;
+    }
+
+    // 9. Home Loan queries (₹5L – ₹5Cr)
     if (msg.includes('home loan') || msg.includes('house loan') || msg.includes('housing') || msg.includes('வீட்டு') || msg.includes('கடன்')) {
       if (isTa) {
         return `🏡 **பிகேஎல் அசோசியேஷன் வீட்டுக் கடன் (Home Loan):**\n\n` +
           `• **கடன் வரம்பு:** ₹5 லட்சம் முதல் ₹5 கோடி வரை\n` +
-          `• **சிறப்பு சலுகை:** ITR & GST இன்றி கடன் பெறும் வசதி (தகுதிக்குட்பட்டோருக்கு)*\n` +
-          `• **முக்கிய நன்மை:** வீட்டுக் கடனுக்கு அப்ரூவ்டு பிளான் (Building Plan) தேவையில்லை!*\n` +
-          `• **வட்டி விகிதம்:** ஆண்டுக்கு சுமார் 8.5% முதல் துவங்குகிறது\n` +
-          `• **தவணைக்காலம்:** 20 முதல் 30 ஆண்டுகள் வரை\n` +
-          `• **பயன்பாடு:** புதிய வீடு வாங்குதல், சுய கட்டுமானம், பிளாட் & வீட்டு மனை மேம்பாடு\n\n` +
-          `உங்கள் தகுதியை அறிய **8072294235** என்ற எண்ணை அழைக்கவும் அல்லது [தகுதி சரிபார்க்கவும்](apply.html).`;
+          `• **யாருக்கு:** மாத சம்பளம் பெறுவோர் மற்றும் சுயதொழில் செய்வோர்\n` +
+          `• **சிறப்பு விருப்பங்கள்:** தகுதிக்குட்பட்ட விண்ணப்பதாரர்களுக்கு ITR & GST இன்றி மற்றும் அப்ரூவ்டு பிளான் (Building Plan) தேவையில்லாத விருப்பங்கள் (வங்கி விதிமுறைகளுக்கு உட்பட்டது)*\n\n` +
+          `உங்கள் தகுதியை அறிய **8072294235** என்ற எண்ணை அழைக்கவும் அல்லது [தகுதி சரிபார்க்கவும்](apply.html?product=Home%20Loan).`;
       }
       return `🏡 **BKL Association Home Loan Solutions:**\n\n` +
-        `• **Financing Range:** ₹5 Lakhs to ₹5 Crores\n` +
-        `• **Advertised Feature:** Loans available without ITR & GST* (based on bank cashflow & property)\n` +
-        `• **Key Advantage:** Approved Building Plan NOT required for eligible properties & self-construction!*\n` +
-        `• **Competitive Rates:** Starting around 8.5% p.a. based on credit score & income\n` +
-        `• **Flexible Tenures:** Up to 20 to 30 years\n` +
-        `• **Purpose:** Ready purchase, under-construction apartments, self-construction, and plots\n\n` +
-        `Ready to start? Call our specialists at **8072294235** or explore our [Online Eligibility Wizard](apply.html).`;
+        `• **Confirmed Financing Range:** ₹5 Lakhs – ₹5 Crores\n` +
+        `• **Applicant Profiles:** Salaried and Self-Employed applicants\n` +
+        `• **Special Options:** Pathways for eligible applicants without ITR & GST, and building-plan-not-required options where applicable (subject to lender assessment, not guaranteed)*.\n\n` +
+        `View [Home Loan](home-loan.html), [Apply Online](apply.html?product=Home%20Loan), or call **8072294235**.`;
     }
 
-    // 3. LAP (Loan Against Property)
+    // 10. LAP (Loan Against Property) (₹5L – ₹1.25Cr)
     if (msg.includes('lap') || msg.includes('against property') || msg.includes('mortgage') || msg.includes('சொத்து')) {
       if (isTa) {
         return `🏢 **சொத்து மீதான கடன் (Loan Against Property - LAP):**\n\n` +
           `• **கடன் வரம்பு:** ₹5 லட்சம் முதல் ₹1.25 கோடி வரை\n` +
-          `• **சிறப்பு சலுகை:** ITR & GST இன்றியும் கடன் பெறலாம்*\n` +
-          `• **சொத்து வகைகள்:** சொந்த குடியிருப்பு, வணிக வளாகம், பட்டா நிலம்\n` +
-          `• **தவணைக்காலம்:** 15 ஆண்டுகள் வரை\n` +
-          `• **முக்கிய நன்மை:** சொத்தின் உரிமையை நீங்களே வைத்துக்கொண்டு வணிக வளர்ச்சி, மருத்துவம் அல்லது கல்வித் தேவைகளுக்கு நிதி பெறலாம்.\n\n` +
-          `ஆலோசனைக்கு அழைக்கவும்: **8072294235**.`;
+          `• **சொத்து வகைகள்:** குடியிருப்பு மற்றும் வணிக சொத்துக்கள்\n` +
+          `• **யாருக்கு:** சம்பளம் பெறுவோர் & சுயதொழில் செய்வோர்\n` +
+          `• *குறிப்பு: சொத்து அடமானம் என்பதால் திருப்பிச் செலுத்தும் பொறுப்பு முக்கியம். இறுதி அனுமதி வங்கி மதிப்பீட்டைச் சார்ந்தது.*\n\n` +
+          `[LAP விவரங்கள்](lap.html) | அழைக்கவும்: **8072294235**.`;
       }
       return `🏢 **Loan Against Property (LAP) Guidance:**\n\n` +
-        `• **Borrowing Range:** ₹5 Lakhs to ₹1.25 Crores\n` +
-        `• **Special Option:** Available without ITR & GST* based on turnover & banking surrogates\n` +
-        `• **Collateral:** Titled residential, commercial, or mixed-use properties\n` +
-        `• **Tenure:** Up to 15 years for comfortable monthly repayments\n` +
-        `• **Key Advantage:** Unlock high liquidity for business expansion or major personal goals while retaining 100% property ownership.\n\n` +
-        `Speak directly with our mortgage team at **8072294235**.`;
+        `• **Confirmed Borrowing Range:** ₹5 Lakhs – ₹1.25 Crores\n` +
+        `• **Eligible Collateral:** Residential and commercial properties across Tamil Nadu\n` +
+        `• **Applicants:** Salaried & Self-Employed (property valuation and clear title assessment apply)\n` +
+        `• *Disclosure: Mortgaging property carries repayment risk in case of default.*\n\n` +
+        `Explore [Loan Against Property](lap.html) or call **8072294235**.`;
     }
 
     // 4. Document requirements
@@ -225,7 +358,7 @@
         `• **Credit Rating:** CIBIL score of 650+ preferred for fast sanction\n` +
         `• **Repayment Capacity:** Total EMI obligations within 40%–50% of monthly net income\n` +
         `• **Geography:** Properties located across Tamil Nadu\n` +
-        `• **Flexibility:** Alternative verification options for applicants without formal ITR up to ₹50L*.\n\n` +
+        `• **Flexibility:** Alternative verification options without formal ITR & GST for eligible applicants*.\n\n` +
         `Test your parameters with our [Online Eligibility Wizard](apply.html) or call **8072294235**.`;
     }
 
@@ -250,23 +383,23 @@
     // 7. General Greetings
     if (isTa) {
       return `வணக்கம்! 🙏 பிகேஎல் அசோசியேஷன் கடன் ஆலோசனைக்கு வரவேற்கிறோம்.\n\n` +
-        `நாங்கள் உங்களுக்கு எவ்வாறு உதவ முடியும்?\n` +
-        `• **வீட்டுக் கடன்** (₹5L முதல் ₹5 கோடி வரை - பிளான் தேவையில்லை)\n` +
-        `• **சொத்து மீதான கடன்** (₹5L முதல் ₹1.25 கோடி வரை)\n` +
-        `• **ITR & GST இன்றி கடன் வாய்ப்புகள்**\n` +
-        `• **EMI கணக்கீடு**\n` +
-        `• **தேவையான ஆவணங்கள்**\n\n` +
-        `கீழே உள்ள தலைப்பை தேர்ந்தெடுக்கவும் அல்லது உங்கள் கேள்வியை டைப் செய்யவும். நேரடி ஆலோசனைக்கு: **8072294235**.`;
+        `நாங்கள் 7 நிதித் தயாரிப்புகளில் ஆலோசனை வழங்குகிறோம்:\n` +
+        `• **வீட்டுக் கடன்** (₹5L – ₹5 கோடி)\n` +
+        `• **சொத்து மீதான கடன் (LAP)** (₹5L – ₹1.25 கோடி)\n` +
+        `• **தனிநபர் கடன் (Personal Loan)** (₹5L – ₹25L)\n` +
+        `• **வீட்டுக் கடன் & LAP பேலன்ஸ் டிரான்ஸ்ஃபர்**\n` +
+        `• **வணிக சொத்து கொள்முதல் & வணிக அடமானம்**\n\n` +
+        `கீழே உள்ள தலைப்பைத் தேர்ந்தெடுக்கவும் அல்லது **8072294235** என்ற எண்ணை அழைக்கவும்.`;
     }
 
     return `Hello! 👋 Welcome to BKL Association Loan Advisory.\n\n` +
-      `How can we assist your financing journey today?\n` +
-      `• **Home Loan** assistance (₹5 Lakhs to ₹5 Crores - Plan Not Required*)\n` +
-      `• **Loan Against Property (LAP)** (₹5 Lakhs to ₹1.25 Crores)\n` +
-      `• **Loans Available Without ITR & GST***\n` +
-      `• **EMI & Affordability Calculation**\n` +
-      `• **Documentation & Eligibility Guidance**\n\n` +
-      `Select a quick question below or ask me directly. For immediate assistance, call **8072294235**.`;
+      `We assist across **7 Financial Products**:\n` +
+      `• **Home Loan** (₹5 Lakhs – ₹5 Crores)\n` +
+      `• **Loan Against Property (LAP)** (₹5 Lakhs – ₹1.25 Crores)\n` +
+      `• **Personal Loan** (₹5 Lakhs – ₹25 Lakhs)\n` +
+      `• **Home Loan & LAP Balance Transfer**\n` +
+      `• **Commercial Property Purchase & Commercial Mortgage**\n\n` +
+      `Choose a quick option below or ask your question. Call **8072294235** for direct guidance.`;
   }
 
   // Initialize chatbot
@@ -315,17 +448,19 @@
             <div class="welcome-message">
               <div class="welcome-message-icon">👋</div>
               <h3>${isTa ? 'பிகேஎல் அசோசியேஷன்' : 'Welcome to BKL Association!'}</h3>
-              <p>${isTa ? 'உங்கள் வீட்டுக் கடன் அல்லது சொத்துக் கடன் பற்றி என்ன அறிய விரும்புகிறீர்கள்?' : 'How can we assist with your Home Loan or Property Loan today?'}</p>
+              <p>${isTa ? 'வீட்டுக் கடன், LAP, தனிநபர் கடன், பேலன்ஸ் டிரான்ஸ்ஃபர் மற்றும் வணிக நிதி குறித்து எவ்வாறு உதவ முடியும்?' : 'How can we assist with Home Loans, LAP, Personal Loans, Balance Transfers, or Commercial Finance today?'}</p>
             </div>
           </div>
 
           <!-- Quick Replies -->
           <div class="quick-replies" id="quickReplies">
-            <button class="quick-reply-btn" type="button" data-message="I want to apply for a Home Loan">Home Loan</button>
-            <button class="quick-reply-btn" type="button" data-message="Tell me about Loan Against Property">Loan Against Property</button>
-            <button class="quick-reply-btn" type="button" data-message="What documents are required?">Required Documents</button>
-            <button class="quick-reply-btn" type="button" data-message="Calculate my EMI for 30 lakhs at 8.5% for 20 years">Calculate EMI</button>
-            <button class="quick-reply-btn" type="button" data-message="I want to talk to an expert">Talk to Expert</button>
+            <button class="quick-reply-btn" type="button" data-message="${isTa ? 'பிகேஎல் வழங்கும் 7 கடன் வகைகள் என்ன?' : 'What products does BKL offer?'}">${isTa ? '7 கடன் வகைகள்' : 'All 7 Products'}</button>
+            <button class="quick-reply-btn" type="button" data-message="${isTa ? 'வீட்டுக் கடன் விவரம்' : 'Tell me about Home Loan'}">${isTa ? 'வீட்டுக் கடன்' : 'Home Loan'}</button>
+            <button class="quick-reply-btn" type="button" data-message="${isTa ? 'தனிநபர் கடன் வரம்பு என்ன?' : 'What is the Personal Loan limit?'}">${isTa ? 'தனிநபர் கடன்' : 'Personal Loan'}</button>
+            <button class="quick-reply-btn" type="button" data-message="${isTa ? 'பேலன்ஸ் டிரான்ஸ்ஃபர் பற்றி கூறவும்' : 'What is Home Loan Balance Transfer?'}">${isTa ? 'பேலன்ஸ் டிரான்ஸ்ஃபர்' : 'Balance Transfer'}</button>
+            <button class="quick-reply-btn" type="button" data-message="${isTa ? 'வணிக அடமானக் கடன் பற்றி கூறவும்' : 'What is Commercial Mortgage?'}">${isTa ? 'வணிக நிதி' : 'Commercial'}</button>
+            <button class="quick-reply-btn" type="button" data-message="${isTa ? 'தேவையான ஆவணங்கள் என்ன?' : 'What documents are required?'}">${isTa ? 'ஆவணங்கள்' : 'Documents'}</button>
+            <button class="quick-reply-btn" type="button" data-message="${isTa ? 'ஆலோசகருடன் பேச வேண்டும்' : 'I want to talk to an expert'}">${isTa ? 'ஆலோசகர் அழைப்பு' : 'Talk to Expert'}</button>
           </div>
 
           <!-- Error Message Bar -->
@@ -550,9 +685,14 @@
                   style="padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 13px;">
                 <select id="leadLoanType" required
                   style="padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 13px; background: white;">
-                  <option value="">${isTa ? 'கடன் வகையை தேர்ந்தெடுக்கவும்' : 'Select Loan Type'}</option>
-                  <option value="Home Loan">${isTa ? 'வீட்டுக் கடன் (Home Loan)' : 'Home Loan (₹5L - ₹1Cr)'}</option>
-                  <option value="Loan Against Property">${isTa ? 'சொத்து கடன் (LAP)' : 'Loan Against Property (₹5L - ₹75L)'}</option>
+                  <option value="">${isTa ? 'கடன் வகையை தேர்ந்தெடுக்கவும்' : 'Select Financial Product'}</option>
+                  <option value="Home Loan">${isTa ? 'வீட்டுக் கடன் (₹5L – ₹5 கோடி)' : 'Home Loan (₹5L – ₹5Cr)'}</option>
+                  <option value="Loan Against Property">${isTa ? 'சொத்து கடன் LAP (₹5L – ₹1.25 கோடி)' : 'Loan Against Property (₹5L – ₹1.25Cr)'}</option>
+                  <option value="Personal Loan">${isTa ? 'தனிநபர் கடன் (₹5L – ₹25L)' : 'Personal Loan (₹5L – ₹25L)'}</option>
+                  <option value="Home Loan Balance Transfer">${isTa ? 'வீட்டுக் கடன் பேலன்ஸ் டிரான்ஸ்ஃபர்' : 'Home Loan Balance Transfer'}</option>
+                  <option value="LAP Balance Transfer">${isTa ? 'LAP பேலன்ஸ் டிரான்ஸ்ஃபர்' : 'LAP Balance Transfer'}</option>
+                  <option value="Commercial Property Purchase">${isTa ? 'வணிக சொத்து கொள்முதல்' : 'Commercial Property Purchase'}</option>
+                  <option value="Commercial Mortgage">${isTa ? 'வணிக அடமானக் கடன்' : 'Commercial Mortgage'}</option>
                 </select>
                 <button type="submit" class="quick-reply-btn" 
                   style="background: var(--primary-navy); color: white; border: none; padding: 10px; border-radius: 6px; cursor: pointer; font-weight: 700;">
@@ -578,7 +718,11 @@
           var loanTypeInput = document.getElementById('leadLoanType');
 
           var name = nameInput ? nameInput.value.trim() : '';
-          var phone = phoneInput ? phoneInput.value.trim() : '';
+          var rawPhone = phoneInput ? phoneInput.value.trim() : '';
+          var phone = rawPhone.replace(/[\s\-\(\)]/g, '');
+          if (phone.indexOf('+91') === 0) phone = phone.substring(3);
+          if (phone.indexOf('91') === 0 && phone.length === 12) phone = phone.substring(2);
+          if (phone.indexOf('0') === 0 && phone.length === 11) phone = phone.substring(1);
           var loanType = loanTypeInput ? loanTypeInput.value : '';
 
           if (!name || !phone || !loanType) {
@@ -595,38 +739,49 @@
             name: name,
             phone: phone,
             loan_type: loanType,
+            session_id: getSessionId(),
             timestamp: new Date().toISOString()
           };
 
-          // Save locally
-          try {
-            var existingLeads = JSON.parse(localStorage.getItem(CONFIG.LEADS_KEY) || '[]');
-            existingLeads.push(leadRecord);
-            localStorage.setItem(CONFIG.LEADS_KEY, JSON.stringify(existingLeads));
-          } catch (err) {}
+          var submitBtn = cForm.querySelector('[type="submit"]');
+          if (submitBtn) submitBtn.disabled = true;
 
-          // Attempt backend sync
           try {
-            fetch(CONFIG.LEAD_API_URL, {
+            var res = await fetch(CONFIG.LEAD_API_URL, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(leadRecord)
-            }).catch(function() {});
-          } catch (err) {}
+            });
+            var data = await res.json();
+            if (!res.ok || !data || !data.reference_id) {
+              throw new Error((data && data.error) || 'Could not save enquiry');
+            }
 
-          var successMsg = getCurrentLang() === 'ta' ?
-            `✅ நன்றி ${escapeHtml(name)}! உங்கள் விவரங்கள் பெறப்பட்டது. எங்கள் ஆலோசகர் உங்களை 24 மணி நேரத்திற்குள் (${phone}) தொடர்புகொள்வார். அவசர ஆலோசனைக்கு அழைக்க: **8072294235**.` :
-            `✅ Thank you ${escapeHtml(name)}! Your inquiry is noted. Our loan specialist will call you at **${phone}** shortly. You can also reach us directly at **8072294235**.`;
+            var successMsg = getCurrentLang() === 'ta' ?
+              `✅ நன்றி ${escapeHtml(name)}! உங்கள் **${escapeHtml(loanType)}** விவரங்கள் பதிவு செய்யப்பட்டது (Ref ID: **${escapeHtml(data.reference_id)}**). எங்கள் ஆலோசகர் **${phone}** என்ற எண்ணில் தொடர்புகொள்வார்.` :
+              `✅ Thank you ${escapeHtml(name)}! Your **${escapeHtml(loanType)}** callback enquiry is saved (Reference ID: **${escapeHtml(data.reference_id)}**). Our advisor will reach out to **${phone}** shortly, or call **8072294235**.`;
 
-          addBotMessage(successMsg);
-          cForm.remove();
+            addBotMessage(successMsg);
+            cForm.remove();
+          } catch (err) {
+            if (submitBtn) submitBtn.disabled = false;
+            var failMsg = getCurrentLang() === 'ta' ?
+              `⚠️ சேவையகத்தில் பதிவு செய்ய முடியவில்லை. நேரடியாக **8072294235** என்ற எண்ணில் அழைக்கவும் அல்லது [விண்ணப்பப் படிவத்தை](apply.html) பயன்படுத்தவும்.` :
+              `⚠️ Unable to reach the enquiry server right now. Please call us directly at **8072294235**, email **teambklassociation0003@gmail.com**, or open our [Application Form](apply.html).`;
+            addBotMessage(failMsg);
+          }
         });
       }
     }
 
     function isContactRequest(message) {
-      var keywords = ['talk', 'speak', 'expert', 'agent', 'representative', 'human', 'call me', 'contact', 'callback', 'பேச', 'அழைக்க'];
       var lower = (message || '').toLowerCase();
+      // Informational contact queries (email, phone, office hours) should answer with helpline info first
+      var infoWords = ['email', 'mail', 'hours', 'timing', 'address', 'location', 'office', 'phone number', 'helpline'];
+      if (infoWords.some(function(w) { return lower.includes(w); }) && !lower.includes('call me') && !lower.includes('callback') && !lower.includes('talk to')) {
+        return false;
+      }
+      var keywords = ['talk to', 'speak to', 'speak with', 'expert', 'agent', 'representative', 'human', 'call me', 'callback', 'request call', 'பேச', 'அழைக்க'];
       return keywords.some(function(k) { return lower.includes(k); });
     }
 
@@ -665,10 +820,15 @@
 
     function formatBotMessage(text) {
       if (!text) return '';
-      var s = String(text);
+      var s = escapeHtml(String(text));
       s = s.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
       s = s.replace(/\*(.*?)\*/g, '<em>$1</em>');
-      s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" style="color: var(--primary-navy); font-weight: 700; text-decoration: underline;">$1</a>');
+      s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function(_m, label, rawUrl) {
+        var url = String(rawUrl || '').trim();
+        var isSafe = /^(https?:\/\/|mailto:|tel:|#|[a-z0-9_\-\/]+\.html([?#].*)?$)/i.test(url);
+        if (!isSafe) return label;
+        return '<a href="' + url + '" style="color: var(--primary-navy); font-weight: 700; text-decoration: underline;">' + label + '</a>';
+      });
       s = s.replace(/\n/g, '<br>');
       return s;
     }

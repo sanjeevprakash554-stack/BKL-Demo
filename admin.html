@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin Dashboard | BKL Association</title>
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-body">
+
+  <!-- 1. Protected Admin Login View -->
+  <section id="admin-login-view" class="admin-login-wrap" aria-label="Administrator sign in">
+    <div class="admin-login-card">
+      <div class="admin-login-brand">
+        <img src="assets/logo.png" alt="BKL Association Logo" width="92" height="46">
+        <div class="logo-text">
+          <span class="logo-bkl" style="font-size: 1.35rem;">BKL</span>
+          <span class="logo-assoc" style="font-size: 0.62rem;">ASSOCIATION</span>
+        </div>
+      </div>
+
+      <span class="admin-badge-pill">Authorized Personnel Only</span>
+      <h1 style="font-size: 1.45rem; margin-bottom: 0.35rem;">Enquiry Admin Portal</h1>
+      <p class="muted" style="font-size: 0.88rem; margin-bottom: 1.25rem;">
+        Sign in with your administrator credentials configured on the BKL backend server.
+      </p>
+
+      <div id="admin-login-error" class="admin-alert is-error" role="alert" hidden></div>
+
+      <form id="admin-login-form" novalidate>
+        <div class="form-row">
+          <label for="admin-username">Username</label>
+          <input id="admin-username" name="username" type="text" autocomplete="username" required placeholder="Enter admin username">
+        </div>
+
+        <div class="form-row">
+          <label for="admin-password">Password</label>
+          <div class="admin-password-wrap">
+            <input id="admin-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter admin password" style="padding-right: 3.5rem;">
+            <button type="button" id="toggle-admin-pwd" class="admin-password-toggle" aria-label="Toggle password visibility">Show</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.35rem;">Sign In to Dashboard</button>
+      </form>
+
+      <div style="margin-top: 1.25rem; text-align: center; font-size: 0.82rem;">
+        <a href="index.html" style="color: var(--primary-navy); font-weight: 600;">&larr; Return to BKL Public Website</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Authenticated Dashboard View -->
+  <div id="admin-dashboard-view" hidden>
+    <header class="admin-topbar">
+      <div class="admin-topbar-inner">
+        <a href="index.html" class="admin-topbar-brand">
+          <img src="assets/logo.png" alt="BKL Association Logo" width="80" height="40">
+          <div class="admin-topbar-title">
+            <strong>BKL Association Admin</strong>
+            <span>7-Product Lead &amp; Enquiry Management</span>
+          </div>
+        </a>
+
+        <div class="admin-topbar-actions">
+          <span class="admin-user-chip" id="admin-user-display">Signed in: Admin</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="admin-refresh-btn">Refresh</button>
+          <button type="button" class="btn btn-gold btn-sm" id="admin-export-btn">Export CSV</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="admin-logout-btn">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <div id="admin-dash-notice" class="admin-alert is-error" role="alert" hidden></div>
+
+      <!-- Overview Stat Cards -->
+      <section aria-label="Enquiry summary metrics">
+        <div class="admin-stats-grid">
+          <button type="button" class="admin-stat-card" data-stat-filter="">
+            <span class="admin-stat-label">Total Enquiries</span>
+            <span class="admin-stat-val" data-stat="total">0</span>
+          </button>
+          <button type="button" class="admin-stat-card" data-stat-filter="New">
+            <span class="admin-stat-label">New</span>
+            <span class="admin-stat-val" data-stat="New">0</span>
+          </button>
+          <button type="button" class="admin-stat-card" data-stat-filter="Contacted">
+            <span class="admin-stat-label">Contacted</span>
+            <span class="admin-stat-val" data-stat="Contacted">0</span>
+          </button>
+          <button type="button" class="admin-stat-card" data-stat-filter="Follow-up">
+            <span class="admin-stat-label">Follow-up</span>
+            <span class="admin-stat-val" data-stat="Follow-up">0</span>
+          </button>
+          <button type="button" class="admin-stat-card" data-stat-filter="In Progress">
+            <span class="admin-stat-label">In Progress</span>
+            <span class="admin-stat-val" data-stat="In Progress">0</span>
+          </button>
+          <button type="button" class="admin-stat-card" data-stat-filter="Converted">
+            <span class="admin-stat-label">Converted</span>
+            <span class="admin-stat-val" data-stat="Converted">0</span>
+          </button>
+          <button type="button" class="admin-stat-card" data-stat-filter="Closed">
+            <span class="admin-stat-label">Closed</span>
+            <span class="admin-stat-val" data-stat="Closed">0</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Filters & Searchable Enquiry Table -->
+      <section class="admin-panel" aria-label="Enquiries list">
+        <div class="admin-toolbar">
+          <input type="search" id="filter-search" placeholder="Search Ref ID, applicant name, mobile, or city..." aria-label="Search enquiries">
+          <select id="filter-product" aria-label="Filter by loan product">
+            <option value="">All 7 Products + Contact</option>
+          </select>
+          <select id="filter-status" aria-label="Filter by enquiry status">
+            <option value="">All Statuses</option>
+          </select>
+          <button type="button" class="btn btn-secondary btn-sm" id="admin-reset-filters">Reset</button>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Reference ID</th>
+                <th>Applicant Name</th>
+                <th>Mobile Number</th>
+                <th>Loan Product</th>
+                <th>Requested Loan Amount</th>
+                <th>Submission Date</th>
+                <th>Enquiry Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-enquiries-body">
+              <tr>
+                <td colspan="8" class="admin-empty">Loading enquiries...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="admin-pagination">
+          <span id="admin-pagination-info">Showing 0–0 of 0 enquiries</span>
+          <div style="display: flex; gap: 0.5rem;">
+            <button type="button" class="btn btn-secondary btn-sm" id="admin-prev-page" disabled>&larr; Prev</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="admin-next-page" disabled>Next &rarr;</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 3. Enquiry Details & Status Management Modal -->
+  <div id="admin-detail-modal" class="admin-modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modal-ref-title">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <div>
+          <h2 id="modal-ref-title" style="font-size: 1.15rem; margin: 0 0 0.25rem;">Enquiry Details</h2>
+          <span id="modal-status-pill" class="status-pill status-new">New</span>
+        </div>
+        <button type="button" id="admin-modal-close" class="admin-modal-close" aria-label="Close enquiry details">&times;</button>
+      </div>
+
+      <div class="admin-modal-body">
+        <div id="modal-detail-content" style="display: grid; gap: 1rem;"></div>
+
+        <form id="modal-status-form" class="admin-status-form">
+          <h3 style="margin: 0; font-size: 0.92rem; color: var(--primary-navy);">Update Enquiry Status &amp; Internal Notes</h3>
+          <div id="modal-status-feedback" class="admin-alert" role="status" hidden></div>
+          <div class="grid-2">
+            <div class="form-row" style="margin-bottom: 0;">
+              <label for="modal-status-select">Enquiry Status</label>
+              <select id="modal-status-select" name="status"></select>
+            </div>
+            <div class="form-row" style="margin-bottom: 0;">
+              <label for="modal-admin-notes">Internal Admin Notes</label>
+              <input id="modal-admin-notes" name="admin_notes" type="text" maxlength="500" placeholder="Add follow-up remarks">
+            </div>
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary btn-sm">Save Status Update</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="admin.js" defer></script>
+</body>
+</html>
+

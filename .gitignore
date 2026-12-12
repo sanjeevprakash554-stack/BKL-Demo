@@ -26,10 +26,14 @@ Thumbs.db
 
 # Database
 *.db
+*.db-wal
+*.db-shm
 *.sqlite
+*.sqlite3
 
 # Backups
 backup/
+backups/
 *.backup
 
 # Scratch scripts

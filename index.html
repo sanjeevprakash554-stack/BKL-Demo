@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BKL Association | Home Loans &amp; Loan Against Property</title>
-  <meta name="description" content="BKL Association assists with Home Loans (₹5L - ₹1Cr) and Loan Against Property (₹5L - ₹75L) in Tamil Nadu. Calculate your EMI, check eligibility, and speak with our advisory team at 8072294235.">
-  <meta property="og:title" content="BKL Association | Home Loans &amp; Loan Against Property">
-  <meta property="og:description" content="Explore Home Loan and Loan Against Property options with tailored guidance. Calculate EMIs and check eligibility with BKL Association.">
+  <title>BKL Association | Home Loan, LAP, Personal Loan &amp; Commercial Finance</title>
+  <meta name="description" content="BKL Association assists with Home Loans (₹5L – ₹5Cr), Loan Against Property (₹5L – ₹1.25Cr), Personal Loans (₹5L – ₹25L), Balance Transfers, and Commercial Property Financing across Tamil Nadu. Call 8072294235.">
+  <meta property="og:title" content="BKL Association | Home Loan, LAP, Personal Loan &amp; Commercial Finance">
+  <meta property="og:description" content="Explore 7 loan solutions across Tamil Nadu with transparent calculators, bilingual support, and online enquiry tracking. Call 8072294235.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="assets/logo.png">
+  <link rel="canonical" href="index.html">
   <link rel="icon" href="assets/logo.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,17 +32,58 @@
 
       <nav id="site-nav" class="site-nav" aria-label="Primary navigation">
         <a href="index.html" aria-current="page" data-i18n="nav_home">Home</a>
-        <a href="home-loan.html" data-i18n="nav_homeloan">Home Loan</a>
-        <a href="lap.html" data-i18n="nav_lap">Loan Against Property</a>
-        <a href="products.html" data-i18n="nav_products">Loan Products</a>
-        <a href="#calculator" data-i18n="nav_calc">Loan Calculator</a>
-        <a href="apply.html" data-i18n="nav_apply">Check Eligibility</a>
+        <a href="about.html" data-i18n="nav_about">About Us</a>
+        <div class="nav-dropdown" data-nav-dropdown>
+          <div class="nav-dropdown-head">
+            <a href="products.html" data-i18n="nav_products">Loan Products</a>
+            <button type="button" class="nav-dropdown-caret" data-dropdown-toggle aria-expanded="false" aria-label="Toggle Loan Products menu">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+          </div>
+          <div class="nav-dropdown-menu" role="region" aria-label="Loan Products categories">
+            <div class="nav-dropdown-grid">
+              <div class="nav-dropdown-cat">
+                <p class="nav-dropdown-cat-title" data-i18n="nav_cat_home">Home Finance</p>
+                <ul>
+                  <li><a href="home-loan.html" data-i18n="nav_homeloan">Home Loan</a></li>
+                  <li><a href="lap.html" data-i18n="nav_lap">Loan Against Property</a></li>
+                </ul>
+              </div>
+              <div class="nav-dropdown-cat">
+                <p class="nav-dropdown-cat-title" data-i18n="nav_cat_personal">Personal Finance</p>
+                <ul>
+                  <li><a href="personal-loan.html" data-i18n="nav_personal">Personal Loan</a></li>
+                </ul>
+              </div>
+              <div class="nav-dropdown-cat">
+                <p class="nav-dropdown-cat-title" data-i18n="nav_cat_bt">Balance Transfer</p>
+                <ul>
+                  <li><a href="home-loan-balance-transfer.html" data-i18n="nav_hl_bt">Home Loan Balance Transfer</a></li>
+                  <li><a href="lap-balance-transfer.html" data-i18n="nav_lap_bt">LAP Balance Transfer</a></li>
+                </ul>
+              </div>
+              <div class="nav-dropdown-cat">
+                <p class="nav-dropdown-cat-title" data-i18n="nav_cat_comm">Commercial Finance</p>
+                <ul>
+                  <li><a href="commercial-property-purchase.html" data-i18n="nav_comm_purchase">Commercial Property Purchase</a></li>
+                  <li><a href="commercial-mortgage.html" data-i18n="nav_comm_mortgage">Commercial Mortgage</a></li>
+                </ul>
+              </div>
+            </div>
+            <div class="nav-dropdown-footer">
+              <a href="products.html" class="nav-dropdown-all" data-i18n="nav_view_all_prod">View All 7 Loan Products &rarr;</a>
+            </div>
+          </div>
+        </div>
+        <a href="#calculator" data-i18n="nav_calc">Calculators</a>
+        <a href="contact.html" data-i18n="nav_contact">Contact</a>
+        <a href="apply.html" class="nav-apply-cta" data-i18n="nav_apply_now">Apply Now</a>
       </nav>
 
       <div class="header-actions">
         <div class="lang-toggle" role="group" aria-label="Language selector">
-          <button type="button" class="lang-btn is-active" id="lang-btn-en" data-lang-btn="en" onclick="setLanguage('en')" aria-pressed="true">EN</button>
-          <button type="button" class="lang-btn" id="lang-btn-ta" data-lang-btn="ta" onclick="setLanguage('ta')" aria-pressed="false">தமிழ்</button>
+          <button type="button" class="lang-btn is-active" id="lang-btn-en" data-lang-btn="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" id="lang-btn-ta" data-lang-btn="ta" aria-pressed="false">தமிழ்</button>
         </div>
         <a class="header-phone" href="tel:8072294235">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
@@ -94,7 +136,7 @@
 
           <div class="hero-actions">
             <a class="btn btn-primary" href="apply.html" data-i18n="btn_check">Check Your Eligibility &rarr;</a>
-            <a class="btn btn-secondary" href="tel:8072294235">
+            <a class="btn btn-secondary" href="tel:8072294235" data-i18n="btn_call_num">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
               Call Now: 8072294235
             </a>
@@ -152,6 +194,71 @@
             </div>
           </article>
         </div>
+
+        <div class="section-intro center reveal" style="margin-top: 2.25rem; margin-bottom: 1.5rem;">
+          <p class="eyebrow" data-i18n="home_more_eyebrow">Expanded Financial Advisory</p>
+          <h3 style="font-size: clamp(1.35rem, 2.2vw, 1.75rem);" data-i18n="home_more_title">Personal, Balance Transfer &amp; Commercial Loan Solutions</h3>
+        </div>
+
+        <div class="grid-3 reveal">
+          <article class="card">
+            <h3 data-i18n="nav_personal">Personal Loan</h3>
+            <p class="muted" style="font-weight: 700; color: var(--primary-navy); margin-bottom: 0.4rem;">&#8377;5 Lakhs &ndash; &#8377;25 Lakhs</p>
+            <p class="muted" data-i18n="home_pl_short">Unsecured funding options for salaried employees, self-employed professionals, and business owners.</p>
+            <div class="card-actions" style="margin-top: 1rem;">
+              <a class="btn btn-secondary btn-sm" href="personal-loan.html" data-i18n="btn_learn_more">Learn More</a>
+              <a class="btn btn-primary btn-sm" href="apply.html?product=Personal%20Loan" data-i18n="nav_apply_now">Apply Now</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3 data-i18n="nav_hl_bt">Home Loan Balance Transfer</h3>
+            <p class="muted" style="font-weight: 600; color: var(--text-dark); margin-bottom: 0.4rem;" data-i18n="bt_no_cap">Subject to lender eligibility &amp; outstanding balance</p>
+            <p class="muted" data-i18n="home_hlbt_short">Explore transferring your existing home loan to compare EMI and indicative interest options.</p>
+            <div class="card-actions" style="margin-top: 1rem;">
+              <a class="btn btn-secondary btn-sm" href="home-loan-balance-transfer.html" data-i18n="btn_learn_more">Learn More</a>
+              <a class="btn btn-primary btn-sm" href="apply.html?product=Home%20Loan%20Balance%20Transfer" data-i18n="nav_apply_now">Apply Now</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3 data-i18n="nav_lap_bt">LAP Balance Transfer</h3>
+            <p class="muted" style="font-weight: 600; color: var(--text-dark); margin-bottom: 0.4rem;" data-i18n="bt_no_cap">Subject to property valuation &amp; lender eligibility</p>
+            <p class="muted" data-i18n="home_lapbt_short">Review options to refinance an existing Loan Against Property with revised repayment structures.</p>
+            <div class="card-actions" style="margin-top: 1rem;">
+              <a class="btn btn-secondary btn-sm" href="lap-balance-transfer.html" data-i18n="btn_learn_more">Learn More</a>
+              <a class="btn btn-primary btn-sm" href="apply.html?product=LAP%20Balance%20Transfer" data-i18n="nav_apply_now">Apply Now</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3 data-i18n="nav_comm_purchase">Commercial Property Purchase</h3>
+            <p class="muted" style="font-weight: 700; color: var(--primary-navy); margin-bottom: 0.4rem;" data-i18n="comm_contact_amount">Contact for Loan Amount &amp; Eligibility.</p>
+            <p class="muted" data-i18n="home_cpp_short">Financing assistance for eligible commercial shops, office spaces, and business buildings.</p>
+            <div class="card-actions" style="margin-top: 1rem;">
+              <a class="btn btn-secondary btn-sm" href="commercial-property-purchase.html" data-i18n="btn_learn_more">Learn More</a>
+              <a class="btn btn-primary btn-sm" href="apply.html?product=Commercial%20Property%20Purchase" data-i18n="nav_apply_now">Apply Now</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3 data-i18n="nav_comm_mortgage">Commercial Mortgage</h3>
+            <p class="muted" style="font-weight: 700; color: var(--primary-navy); margin-bottom: 0.4rem;" data-i18n="comm_contact_amount">Contact for Loan Amount &amp; Eligibility.</p>
+            <p class="muted" data-i18n="home_cm_short">Explore mortgage finance against owned commercial premises based on valuation and eligibility.</p>
+            <div class="card-actions" style="margin-top: 1rem;">
+              <a class="btn btn-secondary btn-sm" href="commercial-mortgage.html" data-i18n="btn_learn_more">Learn More</a>
+              <a class="btn btn-primary btn-sm" href="apply.html?product=Commercial%20Mortgage" data-i18n="nav_apply_now">Apply Now</a>
+            </div>
+          </article>
+
+          <article class="card" style="background: var(--surface-alt); display: flex; flex-direction: column; justify-content: center;">
+            <h3 data-i18n="nav_view_all_prod">Explore All 7 Loan Products</h3>
+            <p class="muted" data-i18n="home_all_short">Compare key criteria, document checklists, and transparent advisory disclosures side by side.</p>
+            <div class="card-actions" style="margin-top: 1rem;">
+              <a class="btn btn-primary" href="products.html" data-i18n="btn_view_catalog">View Full Catalogue &rarr;</a>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -170,15 +277,23 @@
           <div class="calc-tabs" role="tablist" aria-label="Loan calculation tools">
             <button type="button" class="calc-tab is-active" data-calc-tab="emi" role="tab" aria-selected="true" aria-controls="calc-panel-emi">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M8 18h.01M12 18h.01"/></svg>
-              1. Home Loan EMI Calculator
+              1. Home / LAP EMI
             </button>
             <button type="button" class="calc-tab" data-calc-tab="afford" role="tab" aria-selected="false" aria-controls="calc-panel-afford">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-              2. Affordability Estimator
+              2. Affordability
             </button>
             <button type="button" class="calc-tab" data-calc-tab="compare" role="tab" aria-selected="false" aria-controls="calc-panel-compare">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
-              3. Scenario Comparison
+              3. Scenarios
+            </button>
+            <button type="button" class="calc-tab" data-calc-tab="personal" role="tab" aria-selected="false" aria-controls="calc-panel-personal">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/></svg>
+              4. Personal Loan EMI
+            </button>
+            <button type="button" class="calc-tab" data-calc-tab="bt" role="tab" aria-selected="false" aria-controls="calc-panel-bt">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              5. Balance Transfer
             </button>
           </div>
 
@@ -435,6 +550,112 @@
               </div>
             </div>
           </div>
+
+          <!-- TAB 4: Personal Loan EMI Calculator -->
+          <div class="calc-panel" id="calc-panel-personal" data-calc-panel="personal" role="tabpanel" hidden>
+            <div class="calc-grid" data-pl-calculator>
+              <div class="calc-controls">
+                <div class="calc-control-group">
+                  <div class="calc-control-header">
+                    <label for="pl-calc-amount-input">Personal Loan Amount (₹5L – ₹25L)</label>
+                    <div class="calc-input-wrapper">
+                      <span class="calc-currency-symbol">₹</span>
+                      <input type="text" id="pl-calc-amount-input" data-pl-field="amountInput" class="calc-num-input" value="10,00,000" inputmode="numeric">
+                    </div>
+                  </div>
+                  <input type="range" id="pl-calc-amount-range" data-pl-field="amountRange" class="calc-range" min="500000" max="2500000" step="50000" value="1000000" aria-label="Personal Loan amount slider">
+                  <div class="calc-range-limits">
+                    <span>₹5 Lakhs</span>
+                    <span>₹15 Lakhs</span>
+                    <span>₹25 Lakhs</span>
+                  </div>
+                </div>
+
+                <div class="calc-control-group">
+                  <div class="calc-control-header">
+                    <label for="pl-calc-rate-input">Illustrative Rate (% p.a.)</label>
+                    <div class="calc-input-wrapper">
+                      <input type="number" id="pl-calc-rate-input" data-pl-field="rateInput" class="calc-num-input" value="12.0" step="0.25" min="9" max="28">
+                      <span class="calc-unit">%</span>
+                    </div>
+                  </div>
+                  <input type="range" id="pl-calc-rate-range" data-pl-field="rateRange" class="calc-range" min="9" max="28" step="0.25" value="12.0" aria-label="Personal Loan rate slider">
+                  <div class="calc-range-limits">
+                    <span>9%</span>
+                    <span>16%</span>
+                    <span>28%</span>
+                  </div>
+                </div>
+
+                <div class="calc-control-group">
+                  <div class="calc-control-header">
+                    <label for="pl-calc-tenure-input">Repayment Tenure (Years)</label>
+                    <div class="calc-input-wrapper">
+                      <input type="number" id="pl-calc-tenure-input" data-pl-field="tenureInput" class="calc-num-input" value="4" min="1" max="7" step="1">
+                      <span class="calc-unit">Yrs</span>
+                    </div>
+                  </div>
+                  <input type="range" id="pl-calc-tenure-range" data-pl-field="tenureRange" class="calc-range" min="1" max="7" step="1" value="4" aria-label="Personal Loan tenure slider">
+                  <div class="calc-range-limits">
+                    <span>1 Year</span>
+                    <span>4 Years</span>
+                    <span>7 Years</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="calc-result-box">
+                <div class="calc-emi-display">
+                  <div class="calc-emi-label">Estimated Monthly EMI</div>
+                  <div class="calc-emi-amount" data-pl-out="emi">₹ 26,334</div>
+                </div>
+                <div class="calc-breakdown-metrics">
+                  <div class="calc-metric-row"><span>Principal Amount</span><span data-pl-out="principal">₹ 10,00,000</span></div>
+                  <div class="calc-metric-row"><span>Total Interest</span><span data-pl-out="interest">₹ 2,64,024</span></div>
+                  <div class="calc-metric-row"><span>Total Repayment</span><span data-pl-out="total">₹ 12,64,024</span></div>
+                </div>
+                <a class="btn btn-gold btn-sm" data-pl-out="applyLink" href="apply.html?product=Personal%20Loan&amp;amount=1000000" style="width: 100%;">
+                  Apply for Personal Loan &rarr;
+                </a>
+                <p class="calc-disclaimer">*Disclaimer: Personal Loan calculations are illustrative mathematical estimates only. Actual interest rates and approval depend on lender assessment.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 5: Balance Transfer Savings & Break-Even Calculator -->
+          <div class="calc-panel" id="calc-panel-bt" data-calc-panel="bt" role="tabpanel" hidden>
+            <div class="calc-grid" data-bt-calculator>
+              <div class="calc-controls">
+                <div class="grid-2">
+                  <div class="form-row"><label for="suite-bt-outstanding">Existing Outstanding Loan (₹)</label><input type="text" id="suite-bt-outstanding" data-bt-field="outstanding" value="35,00,000" inputmode="numeric"></div>
+                  <div class="form-row"><label for="suite-bt-ex-rate">Existing Interest Rate (% p.a.)</label><input type="number" id="suite-bt-ex-rate" data-bt-field="existingRate" value="9.75" step="0.05" min="5" max="24"></div>
+                  <div class="form-row"><label for="suite-bt-ex-emi">Existing EMI (₹) <small class="muted">(optional)</small></label><input type="text" id="suite-bt-ex-emi" data-bt-field="existingEmi" value="" inputmode="numeric" placeholder="Auto if blank"></div>
+                  <div class="form-row"><label for="suite-bt-rem-tenure">Remaining Tenure (Years)</label><input type="number" id="suite-bt-rem-tenure" data-bt-field="remTenure" value="15" min="1" max="30"></div>
+                  <div class="form-row"><label for="suite-bt-new-rate">Hypothetical Proposed Rate (%)</label><input type="number" id="suite-bt-new-rate" data-bt-field="newRate" value="8.65" step="0.05" min="5" max="24"></div>
+                  <div class="form-row"><label for="suite-bt-new-tenure">Proposed Tenure (Years)</label><input type="number" id="suite-bt-new-tenure" data-bt-field="newTenure" value="15" min="1" max="30"></div>
+                  <div class="form-row" style="grid-column: 1 / -1;"><label for="suite-bt-cost">Estimated Transfer / Processing Costs, if known (₹)</label><input type="text" id="suite-bt-cost" data-bt-field="transferCost" value="15,000" inputmode="numeric"></div>
+                </div>
+              </div>
+              <div class="calc-result-box">
+                <div class="calc-emi-display">
+                  <div class="calc-emi-label">Indicative Monthly EMI Difference</div>
+                  <div class="calc-emi-amount" data-bt-out="emiDiff">₹ 0</div>
+                </div>
+                <div class="calc-breakdown-metrics">
+                  <div class="calc-metric-row"><span>Existing Monthly EMI</span><span data-bt-out="oldEmi">₹ 0</span></div>
+                  <div class="calc-metric-row"><span>Indicative New Monthly EMI</span><span data-bt-out="newEmi">₹ 0</span></div>
+                  <div class="calc-metric-row"><span>Existing Interest Cost</span><span data-bt-out="oldInt">₹ 0</span></div>
+                  <div class="calc-metric-row"><span>Indicative New Interest Cost</span><span data-bt-out="newInt">₹ 0</span></div>
+                  <div class="calc-metric-row"><span>Estimated Net Interest Difference</span><span data-bt-out="netDiff">₹ 0</span></div>
+                  <div class="calc-metric-row"><span>Break-Even Consideration</span><span data-bt-out="breakeven">—</span></div>
+                </div>
+                <a class="btn btn-gold btn-sm" href="apply.html?product=Home%20Loan%20Balance%20Transfer" style="width: 100%; margin-top: 0.75rem;">
+                  Enquire About Balance Transfer &rarr;
+                </a>
+                <p class="calc-disclaimer">*Disclaimer: Outputs are illustrative mathematical estimates only. BKL Association does not guarantee interest reductions or transfer approval.</p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -564,7 +785,7 @@
     <div class="wrap footer-grid">
       <div>
         <a href="index.html" class="logo" aria-label="BKL Association home">
-          <img src="assets/logo.png" alt="BKL Association Logo" width="104" height="52" loading="lazy">
+          <img src="assets/logo.png" alt="BKL Association Logo" width="104" height="52">
           <span class="logo-text">
             <span class="logo-bkl">BKL</span>
             <span class="logo-assoc">ASSOCIATION</span>
@@ -593,17 +814,22 @@
       </div>
 
       <div>
-        <h3>Quick Navigation</h3>
+        <h3 data-i18n="footer_pages">Quick Navigation</h3>
         <div class="footer-links">
-          <a href="index.html" data-i18n="nav_home">Home</a>
+          <a href="index.html" aria-current="page" data-i18n="nav_home">Home</a>
+          <a href="about.html" data-i18n="nav_about">About Us</a>
+          <a href="products.html" data-i18n="nav_products">Loan Products</a>
           <a href="home-loan.html" data-i18n="nav_homeloan">Home Loan</a>
           <a href="lap.html" data-i18n="nav_lap">Loan Against Property</a>
-          <a href="products.html" data-i18n="nav_products">Loan Products</a>
-          <a href="index.html#calculator" data-i18n="nav_calc">Loan Calculator</a>
-          <a href="apply.html" data-i18n="nav_apply">Check Eligibility</a>
-          <a href="about.html" data-i18n="nav_about">About Us</a>
-          <a href="contact.html" data-i18n="nav_contact">Contact Us</a>
-          <a href="terms.html">Terms &amp; Conditions</a>
+          <a href="personal-loan.html" data-i18n="nav_personal">Personal Loan</a>
+          <a href="home-loan-balance-transfer.html" data-i18n="nav_hl_bt">Home Loan Balance Transfer</a>
+          <a href="lap-balance-transfer.html" data-i18n="nav_lap_bt">LAP Balance Transfer</a>
+          <a href="commercial-property-purchase.html" data-i18n="nav_comm_purchase">Commercial Property Purchase</a>
+          <a href="commercial-mortgage.html" data-i18n="nav_comm_mortgage">Commercial Mortgage</a>
+          <a href="#calculator" data-i18n="nav_calc">Calculators</a>
+          <a href="apply.html" data-i18n="nav_apply_now">Apply Now</a>
+          <a href="contact.html" data-i18n="nav_contact">Contact</a>
+          <a href="terms.html" data-i18n="nav_terms">Terms &amp; Conditions</a>
         </div>
       </div>
 

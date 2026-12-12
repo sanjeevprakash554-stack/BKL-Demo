@@ -1,345 +1,120 @@
-# BKL Association AI Chatbot - Setup Guide
+# BKL Association — Production Deployment & Operations Guide
 
-## 🎯 Overview
+## 1. Overview
+The BKL Association web platform pairs a static responsive HTML/CSS/JS frontend (13 public pages + `admin.html`) with a Flask + SQLite backend (`chatbot.py` + `db.py`) supporting all seven financial products, financial calculators, bilingual English/Tamil switching, chatbot advisory, and the protected Admin Dashboard.
 
-Professional AI-powered chatbot for BKL Association's home loan website. Features real-time responses, EMI calculations, lead generation, and seamless integration with OpenAI GPT-3.5.
+---
 
-## 🚀 Quick Start
+## 2. Hosting Requirements (Hosting-Agnostic)
+- **Runtime:** Python 3.10+ (`C:\Python313\python.exe` verified locally on Python 3.13.7).
+- **WSGI Server:** Gunicorn (included in `requirements.txt`, configured via `gunicorn.conf.py`) on Linux/containers, or Waitress/IIS if hosting natively on Windows.
+- **Storage:** Persistent filesystem/volume outside ephemeral container storage so SQLite (`BKL_DB_PATH`) survives restarts and redeployments.
+- **Reverse Proxy & TLS:** Nginx, Caddy, Apache, or platform-managed HTTPS termination forwarding `/api/*` and `/health` to Flask while serving static `.html`, `.css`, `.js`, and `assets/` files.
 
-### 1. Install Python Dependencies
+---
 
-```powershell
-# Navigate to project folder
-cd "c:\Users\SANJEEV PRAKASH\OneDrive\Documents\BKL"
+## 3. Environment Variables (`.env`)
+Copy `.env.example` to `.env` (never commit `.env` to Git):
 
-# Install required packages
+| Variable | Required | Production Guidance |
+|---|---|---|
+| `FLASK_ENV` | Yes | Set `production` |
+| `PORT` | Yes | Listening port (default `5000`) |
+| `SECRET_KEY` | Yes | Random 32+ byte secret (`python -c "import secrets; print(secrets.token_hex(32))"`) |
+| `BKL_DB_PATH` | Recommended | Persistent path, e.g. `/var/lib/bkl/bkl_enquiries.db` |
+| `ALLOWED_ORIGINS` | Yes | Exact live HTTPS origin(s), comma-separated without trailing slashes (e.g. `https://yourdomain.com,https://www.yourdomain.com`) |
+| `ADMIN_USERNAME` | Yes (for Admin UI) | Dedicated administrator username |
+| `ADMIN_PASSWORD` | Yes (for Admin UI) | Strong password (12+ chars) |
+| `ADMIN_TOKEN_TTL_SECONDS` | Optional | Admin session timeout in seconds (`28800` = 8h) |
+| `OPENAI_API_KEY` | Optional | Enhances `/api/chat`; bilingual 7-product fallback works offline without it |
+| `OPENAI_MODEL` | Optional | Defaults to `gpt-4o-mini` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_USE_TLS`, `NOTIFICATION_EMAIL` | Optional | Enables email alerts only when valid SMTP credentials are provided |
+
+---
+
+## 4. Production Deployment Commands
+
+### A. Install Dependencies
+```bash
+python3 -m venv venv
+source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. Configure API Key
-
-```powershell
-# Copy the example environment file
-Copy-Item .env.example .env
-
-# Edit .env file and add your OpenAI API key
-notepad .env
+### B. Start Backend with Gunicorn (WSGI)
+```bash
+gunicorn -c gunicorn.conf.py chatbot:app
 ```
+> **Important:** `gunicorn.conf.py` configures `workers = 1` with `threads = 4` (`gthread`) so SQLite WAL writes, IP rate limiting, and in-memory token revocation remain consistent across requests on a single instance.
 
-**Get your OpenAI API key:**
-1. Go to https://platform.openai.com/api-keys
-2. Create an account or log in
-3. Click "Create new secret key"
-4. Copy the key and paste it in `.env` file:
-   ```
-   OPENAI_API_KEY=sk-your-actual-api-key-here
-   ```
+### C. Reverse Proxy & HTTPS (Nginx Example)
+```nginx
+server {
+    listen 443 ssl http2;
+    server_name yourdomain.com www.yourdomain.com;
 
-### 3. Start the Chatbot Backend
+    root /var/www/bkl;
+    index index.html;
 
-```powershell
-# Run the Flask server
-python chatbot.py
-```
+    location /api/ {
+        proxy_pass http://127.0.0.1:5000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
 
-The API will start on http://localhost:5000
+    location = /health {
+        proxy_pass http://127.0.0.1:5000;
+        proxy_set_header Host $host;
+    }
 
-### 4. Open Your Website
-
-Open `index.html` in your browser. The chatbot widget will appear in the bottom-right corner.
-
-**Note:** For the chatbot to work, both the Flask backend and the website must be running.
-
----
-
-## 📁 Files Added
-
-```
-BKL/
-├── chatbot.py              # Flask backend with OpenAI integration
-├── chatbot.js              # Frontend chatbot widget
-├── chatbot.css             # Chatbot styling
-├── requirements.txt        # Python dependencies
-├── .env.example           # Environment variables template
-├── .env                   # Your actual API keys (create this)
-└── CHATBOT_README.md      # This file
-```
-
----
-
-## 🎨 Features Implemented
-
-### ✅ Chat Widget Design
-- ✓ Floating button at bottom-right
-- ✓ Professional financial theme matching website colors
-- ✓ Smooth animations and transitions
-- ✓ Welcome message on open
-- ✓ Minimize/close buttons
-- ✓ Chat history during session
-- ✓ Typing indicator
-- ✓ Message timestamps
-- ✓ Fully responsive (desktop, tablet, mobile)
-
-### ✅ Intelligent Responses
-The chatbot understands and responds to:
-- ✓ Home loan eligibility questions
-- ✓ Loan Against Property (LAP) inquiries
-- ✓ Document requirements
-- ✓ Salaried vs self-employed applicants
-- ✓ Interest rates and EMI calculations
-- ✓ Loan amounts and repayment tenure
-- ✓ Frequently asked questions
-- ✓ Contact requests for human representatives
-
-### ✅ Real AI Integration
-- ✓ Connected to OpenAI GPT-3.5 API
-- ✓ Secure backend with Flask
-- ✓ API keys protected in environment variables
-- ✓ Context-aware conversations
-- ✓ Graceful error handling
-- ✓ Loading states and retry logic
-
-### ✅ Financial Accuracy
-- ✓ Real EMI calculations using reducing-balance formula
-- ✓ Accurate loan information based on BKL's offerings
-- ✓ Clear disclaimers about lender-dependent terms
-- ✓ No sensitive information requests (passwords, OTPs)
-- ✓ Professional financial guidance
-
-### ✅ Quick Reply Buttons
-- Home Loan
-- Loan Against Property
-- Check Eligibility
-- Calculate EMI
-- Required Documents
-- Talk to an Expert
-
-### ✅ Lead Generation
-- ✓ Contact form when user requests expert
-- ✓ Field validation (name, phone, loan type)
-- ✓ Privacy consent notice
-- ✓ Secure backend submission
-- ✓ Success confirmation
-
-### ✅ Technical Requirements
-- ✓ Integrated without rebuilding website
-- ✓ Reuses existing styles and variables
-- ✓ Works across all pages
-- ✓ Responsive layouts
-- ✓ Keyboard accessible
-- ✓ Proper contrast and focus handling
-- ✓ Rate limiting and input validation
-- ✓ Safe error handling
-- ✓ Environment-based configuration
-
----
-
-## 🧪 Testing Checklist
-
-Test the following scenarios:
-
-### Basic Functionality
-- [ ] Chatbot button appears on all pages
-- [ ] Click button to open chat window
-- [ ] Welcome message displays
-- [ ] Type and send a message
-- [ ] Bot responds within 2-3 seconds
-- [ ] Minimize and maximize chat
-- [ ] Chat history persists during session
-
-### Intelligent Responses
-- [ ] Ask: "I want to buy a house" → Bot asks if salaried/self-employed
-- [ ] Ask: "What documents are required?" → Bot lists documents
-- [ ] Ask: "Calculate EMI for 30 lakhs at 8.5% for 20 years" → Bot shows calculation
-- [ ] Ask: "What is your interest rate?" → Bot explains it varies by lender
-- [ ] Ask: "I want to talk to someone" → Bot shows contact form
-
-### Quick Replies
-- [ ] Click "Home Loan" button → Bot explains home loans
-- [ ] Click "Calculate EMI" button → Bot asks for details
-- [ ] Click "Talk to Expert" → Contact form appears
-
-### EMI Calculations
-- [ ] Test with valid inputs → Shows correct EMI
-- [ ] EMI formula matches standard calculation
-- [ ] Shows principal, interest, total payment
-
-### Lead Submission
-- [ ] Fill contact form with valid data → Success message
-- [ ] Submit with invalid phone → Shows error
-- [ ] Leave fields empty → Shows validation error
-
-### Responsive Design
-- [ ] Test on desktop (>1024px width)
-- [ ] Test on tablet (768px - 1024px)
-- [ ] Test on mobile (<768px)
-- [ ] Chat doesn't cover important content
-
-### Error Handling
-- [ ] Stop Flask server → Shows connection error
-- [ ] Send empty message → Doesn't send
-- [ ] Click send rapidly → No duplicate messages
-- [ ] Invalid API key → Shows friendly error
-
-### Security
-- [ ] Check .env file is NOT in git
-- [ ] API key not visible in browser code
-- [ ] No passwords or sensitive data requested
-
----
-
-## 🔧 Configuration
-
-### Change Chatbot Personality
-
-Edit `chatbot.py` and modify the `SYSTEM_PROMPT` variable (line 24):
-
-```python
-SYSTEM_PROMPT = """Your custom instructions here..."""
-```
-
-### Change API Endpoint
-
-Edit `chatbot.js` and update the `CONFIG` object (line 8):
-
-```javascript
-const CONFIG = {
-  API_URL: 'http://your-server:5000/api/chat',
-  // ... other settings
-};
-```
-
-### Customize Colors
-
-The chatbot uses CSS variables from your existing theme. To customize:
-
-Edit `chatbot.css` and change colors:
-```css
-.chat-toggle-btn {
-  background: linear-gradient(135deg, var(--primary-navy), var(--navy-soft));
+    location ^~ /assets/backup/ {
+        deny all;
+    }
 }
 ```
+If the frontend and API run on separate subdomains instead of a single origin reverse proxy, set `ALLOWED_ORIGINS` to your frontend HTTPS origin and define `window.BKL_API_BASE = "https://api.yourdomain.com";` before loading `script.js`, `chatbot.js`, and `admin.js`.
 
 ---
 
-## 🚀 Production Deployment
+## 5. SQLite Persistent Storage, Backup & Restore
 
-### Option 1: Deploy Backend to Heroku
-
-```powershell
-# Install Heroku CLI
-# Create Procfile
-echo "web: python chatbot.py" > Procfile
-
-# Deploy
-heroku create bkl-chatbot
-heroku config:set OPENAI_API_KEY=your_key_here
-git push heroku main
-```
-
-Update `chatbot.js` with your Heroku URL:
-```javascript
-API_URL: 'https://bkl-chatbot.herokuapp.com/api/chat'
-```
-
-### Option 2: Deploy Backend to Render
-
-1. Go to https://render.com
-2. Connect your GitHub repository
-3. Create a new Web Service
-4. Add environment variable `OPENAI_API_KEY`
-5. Deploy
-6. Update `chatbot.js` with your Render URL
-
-### Option 3: Deploy to Your Own Server
-
+### Online Safe Backup (Safe While Flask/Gunicorn Is Running)
+Because `db.py` uses SQLite WAL mode, copy backups via Python's built-in SQLite Online Backup API rather than plain file copy:
 ```bash
-# SSH to your server
-ssh user@yourserver.com
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Run with gunicorn (production server)
-pip install gunicorn
-gunicorn -w 4 -b 0.0.0.0:5000 chatbot:app
+python3 -c "
+from contextlib import closing
+import os, sqlite3, datetime
+src = os.environ.get('BKL_DB_PATH', 'bkl_enquiries.db')
+os.makedirs('backups', exist_ok=True)
+dst = f'backups/bkl_enquiries_{datetime.datetime.utcnow():%Y%m%d_%H%M%S}.db'
+with closing(sqlite3.connect(src)) as s, closing(sqlite3.connect(dst)) as d:
+    s.backup(d)
+print('Backup saved:', dst)
+"
 ```
 
----
-
-## 📊 Adding to Other Pages
-
-To add chatbot to other HTML pages:
-
-1. Add CSS link in `<head>`:
-```html
-<link rel="stylesheet" href="chatbot.css">
-```
-
-2. Add JavaScript before closing `</body>`:
-```html
-<script src="chatbot.js"></script>
-```
-
-Already added to:
-- ✅ index.html (main page)
-- ⚠️ home-loan.html (needs adding)
-- ⚠️ lap.html (needs adding)
-- ⚠️ apply.html (needs adding)
-- ⚠️ about.html (needs adding)
+### Restore Procedure
+1. Stop the running Gunicorn/Flask process cleanly so no active writer holds the database lock.
+2. Back up any existing corrupted/current `.db`, `.db-wal`, and `.db-shm` files.
+3. Copy the verified backup `.db` file to `BKL_DB_PATH` (and remove stale `-wal`/`-shm` files for the replaced DB).
+4. Start Gunicorn (`gunicorn -c gunicorn.conf.py chatbot:app`) and verify `GET /api/health` returns `{"database":"connected","status":"healthy"}`.
 
 ---
 
-## 🐛 Troubleshooting
-
-### Chatbot doesn't appear
-- Check browser console for errors (F12)
-- Verify `chatbot.css` and `chatbot.js` files exist
-- Clear browser cache and refresh
-
-### "Could not connect" error
-- Make sure Flask backend is running (`python chatbot.py`)
-- Check if port 5000 is available
-- Verify `OPENAI_API_KEY` is set in `.env`
-
-### Bot gives generic responses
-- Check your OpenAI API key is valid
-- Verify you have API credits remaining
-- Check Flask terminal for error messages
-
-### EMI calculations wrong
-- Verify inputs are in correct format
-- Check if formula implementation matches requirements
-- Test with known EMI calculation
-
-### Lead form doesn't work
-- Check browser console for errors
-- Verify Flask backend is receiving requests
-- Check if database/CRM integration is configured
+## 6. Domain & SEO Configuration
+1. **HTTPS Redirect:** Configure HTTP (`:80`) → HTTPS (`:443`) redirect at your web server or CDN.
+2. **Canonical URLs & Open Graph:** Each of the 13 public HTML pages contains relative `<link rel="canonical" ...>` and Open Graph tags; before search indexing, optionally prepend your live `https://yourdomain.com/` origin on `<link rel="canonical">` and `og:image`.
+3. **Sitemap (`sitemap.xml`):** Update `<loc>/page.html</loc>` entries in `sitemap.xml` to full `https://yourdomain.com/page.html` URLs before submitting to Google Search Console.
+4. **Robots (`robots.txt`):** Update `Sitemap: /sitemap.xml` to `Sitemap: https://yourdomain.com/sitemap.xml`. Private routes (`/api/`, `/admin.html`, `/assets/backup/`) are already disallowed.
 
 ---
 
-## 💰 OpenAI API Costs
-
-Estimated costs:
-- GPT-3.5-turbo: ~$0.002 per conversation
-- 1,000 conversations ≈ $2
-- Very cost-effective for small to medium traffic
-
-Set usage limits in OpenAI dashboard:
-https://platform.openai.com/account/billing/limits
-
----
-
-## 📞 Support
-
-For issues or questions:
-- Email: teambklassociation0003@gmail.com
-- Phone: 8072294235
-
----
-
-## 📝 License
-
-Proprietary - BKL Association
-All rights reserved.
+## 7. Security & Final Launch Checklist
+- [ ] `.env`, `*.db`, `*.db-wal`, `*.db-shm`, and `backups/` verified ignored in `.gitignore` and absent from Git commits.
+- [ ] Strong `SECRET_KEY`, `ADMIN_USERNAME`, and `ADMIN_PASSWORD` set in `.env`; `FLASK_ENV=production` enabled.
+- [ ] `ALLOWED_ORIGINS` restricted strictly to live production domain(s) over HTTPS.
+- [ ] `BKL_DB_PATH` stored on persistent disk/volume outside ephemeral deployment directory.
+- [ ] HTTPS certificate active with automatic renewal and HTTP→HTTPS redirect.
+- [ ] Automated daily cron/task running the SQLite Online Backup command to off-host storage.
+- [ ] Post-deploy smoke test: check `/api/health`, submit one test enquiry (verify Reference ID & cleanup), verify `admin.html` login, CSV export, and logout revocation.
