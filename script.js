@@ -802,6 +802,83 @@
     return "https://wa.me/918072294235?text=" + encodeURIComponent(msg);
   }
 
+  function submitEnquiryPayload(payload, fallbackFailMsg) {
+    return fetch(getBklApiBase() + "/api/enquiries", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    })
+      .then(function (res) {
+        return res.json()
+          .catch(function () { return {}; })
+          .then(function (data) {
+            return { ok: res.ok, status: res.status, data: data || {} };
+          });
+      })
+      .then(function (result) {
+        var data = result.data;
+        var isDuplicate = result.status === 409 && data.duplicate === true;
+        if ((result.ok || isDuplicate) && data.reference_id) {
+          return {
+            refId: data.reference_id,
+            isDuplicate: isDuplicate,
+            message: data.error || ""
+          };
+        }
+        var apiErr = new Error(data.error || fallbackFailMsg || "Unable to submit enquiry right now.");
+        apiErr.isServerResponse = true;
+        apiErr.isDuplicate = isDuplicate;
+        throw apiErr;
+      });
+  }
+
+  function renderEnquiryConfirmation(containerEl, outcome, productName, payload) {
+    var refId = outcome.refId;
+    var errBanner = containerEl.querySelector("[data-form-error]");
+    if (errBanner) {
+      errBanner.style.display = "none";
+      errBanner.textContent = "";
+    }
+
+    var refBadge = containerEl.querySelector("[data-ref-display]");
+    if (refBadge) refBadge.textContent = "Reference ID: " + refId;
+
+    var waBtn = containerEl.querySelector("[data-wa-followup]");
+    if (waBtn) {
+      waBtn.href = buildWhatsAppFollowUpUrl(refId, productName, payload.applicant_name, payload.loan_amount);
+    }
+
+    var successBox = containerEl.querySelector(".form-success");
+    if (successBox) {
+      var headingEl = successBox.querySelector("h3");
+      var summaryEl = successBox.querySelector("p");
+      if (headingEl) {
+        if (!headingEl.dataset.origText) headingEl.dataset.origText = headingEl.textContent;
+        headingEl.textContent = outcome.isDuplicate
+          ? "Enquiry Already Submitted Recently"
+          : headingEl.dataset.origText;
+      }
+      if (summaryEl) {
+        if (!summaryEl.dataset.origText) summaryEl.dataset.origText = summaryEl.textContent;
+        summaryEl.textContent = outcome.isDuplicate
+          ? (outcome.message || ("The same " + productName + " enquiry was already submitted recently. Keep your existing Reference ID (" + refId + ") below for follow-up:"))
+          : summaryEl.dataset.origText;
+      }
+      successBox.classList.add("is-visible");
+      successBox.focus();
+    }
+  }
+
+  function renderEnquiryError(errBanner, err, unavailableNotice) {
+    if (!errBanner) return;
+    if (err && (err.isDuplicate || err.isServerResponse)) {
+      errBanner.textContent = err.message || "Unable to submit enquiry right now.";
+    } else {
+      errBanner.textContent = (err && err.message ? err.message + " " : "") + unavailableNotice;
+    }
+    errBanner.style.display = "block";
+  }
+
   /* --------------------------------------------------------------------------
      5A. 7-Product Multi-Step Wizard Controller (apply.html)
      -------------------------------------------------------------------------- */
@@ -1135,23 +1212,9 @@
         }
       };
 
-      fetch(getBklApiBase() + "/api/enquiries", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      })
-        .then(function (res) {
-          return res.json().then(function (data) {
-            return { ok: res.ok, status: res.status, data: data };
-          });
-        })
-        .then(function (result) {
-          if (!result.ok || !result.data || !result.data.reference_id) {
-            throw new Error((result.data && result.data.error) || "Unable to submit enquiry right now.");
-          }
-
+      submitEnquiryPayload(payload, "Unable to submit enquiry right now.")
+        .then(function (outcome) {
           isSubmitted = true;
-          var refId = result.data.reference_id;
 
           eligibilityForm.querySelectorAll("[data-step]").forEach(function (panel) {
             panel.hidden = true;
@@ -1159,30 +1222,18 @@
           var progress = eligibilityForm.querySelector(".progress");
           if (progress) progress.hidden = true;
 
-          var refBadge = eligibilityForm.querySelector("[data-ref-display]");
-          if (refBadge) refBadge.textContent = "Reference ID: " + refId;
-
-          var waBtn = eligibilityForm.querySelector("[data-wa-followup]");
-          if (waBtn) {
-            waBtn.href = buildWhatsAppFollowUpUrl(refId, prod, payload.applicant_name, payload.loan_amount);
-          }
-
-          var successBox = eligibilityForm.querySelector(".form-success");
-          if (successBox) {
-            successBox.classList.add("is-visible");
-            successBox.focus();
-          }
+          renderEnquiryConfirmation(eligibilityForm, outcome, prod, payload);
         })
         .catch(function (err) {
           if (submitBtn) {
             submitBtn.disabled = false;
             submitBtn.textContent = originalBtnText;
           }
-          if (errBanner) {
-            errBanner.textContent = (err && err.message ? err.message + " " : "") +
-              "If the server is currently unavailable, please call 8072294235 or use the WhatsApp enquiry button below.";
-            errBanner.style.display = "block";
-          }
+          renderEnquiryError(
+            errBanner,
+            err,
+            "If the server is currently unavailable, please call 8072294235 or use the WhatsApp enquiry button below."
+          );
         });
     });
 
@@ -1337,51 +1388,25 @@
         }
       };
 
-      fetch(getBklApiBase() + "/api/enquiries", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      })
-        .then(function (res) {
-          return res.json().then(function (data) {
-            return { ok: res.ok, data: data };
-          });
-        })
-        .then(function (result) {
-          if (!result.ok || !result.data || !result.data.reference_id) {
-            throw new Error((result.data && result.data.error) || "Unable to store your enquiry right now.");
-          }
-
-          var refId = result.data.reference_id;
+      submitEnquiryPayload(payload, "Unable to store your enquiry right now.")
+        .then(function (outcome) {
           form.querySelectorAll(".grid-2, .form-row, .consent").forEach(function (el) {
             if (!el.closest(".form-success")) el.style.display = "none";
           });
           if (submitBtn && submitBtn.parentElement) submitBtn.parentElement.style.display = "none";
 
-          var refEl = form.querySelector("[data-ref-display]");
-          if (refEl) refEl.textContent = "Reference ID: " + refId;
-
-          var waBtn = form.querySelector("[data-wa-followup]");
-          if (waBtn) {
-            waBtn.href = buildWhatsAppFollowUpUrl(refId, productName, payload.applicant_name, payload.loan_amount);
-          }
-
-          var successBox = form.querySelector(".form-success");
-          if (successBox) {
-            successBox.classList.add("is-visible");
-            successBox.focus();
-          }
+          renderEnquiryConfirmation(form, outcome, productName, payload);
         })
         .catch(function (err) {
           if (submitBtn) {
             submitBtn.disabled = false;
             submitBtn.textContent = origLabel;
           }
-          if (errBanner) {
-            errBanner.textContent = (err && err.message ? err.message + " " : "") +
-              "If the server is offline, please call 8072294235 or connect via WhatsApp directly.";
-            errBanner.style.display = "block";
-          }
+          renderEnquiryError(
+            errBanner,
+            err,
+            "If the server is offline, please call 8072294235 or connect via WhatsApp directly."
+          );
         });
     });
 
