@@ -44,7 +44,12 @@ def _resolve_database_url(db_path=None):
     """Return normalized PostgreSQL URL when configured (unless explicit SQLite db_path is passed)."""
     if db_path:
         return ""
-    raw = (os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL") or "").strip()
+    raw = (
+        os.environ.get("DATABASE_URL_POOLED")
+        or os.environ.get("DATABASE_URL")
+        or os.environ.get("POSTGRES_URL")
+        or ""
+    ).strip()
     if raw.startswith("postgres://"):
         raw = "postgresql://" + raw[len("postgres://") :]
     return raw
@@ -77,7 +82,12 @@ def get_connection(db_path=None):
         import psycopg
         from psycopg.rows import dict_row
 
-        conn = psycopg.connect(pg_url, row_factory=dict_row, connect_timeout=10)
+        conn = psycopg.connect(
+            pg_url,
+            row_factory=dict_row,
+            connect_timeout=10,
+            prepare_threshold=None,
+        )
         try:
             yield _CompatConnection(conn, is_pg=True)
             conn.commit()
