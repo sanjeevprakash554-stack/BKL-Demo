@@ -1,5 +1,5 @@
 """
-SQLite Persistence Layer for BKL Association Loan Enquiries & Admin Preparation.
+Dual-Backend Persistence Layer (SQLite for local dev, PostgreSQL for Vercel/cloud hosting).
 All SQL queries use parameterized placeholders to prevent SQL injection.
 """
 
@@ -40,12 +40,54 @@ def _utc_now_iso():
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
+def _resolve_database_url(db_path=None):
+    """Return normalized PostgreSQL URL when configured (unless explicit SQLite db_path is passed)."""
+    if db_path:
+        return ""
+    raw = (os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL") or "").strip()
+    if raw.startswith("postgres://"):
+        raw = "postgresql://" + raw[len("postgres://") :]
+    return raw
+
+
+def _is_postgres(db_path=None):
+    return bool(_resolve_database_url(db_path))
+
+
 def _resolve_db_path(db_path=None):
     return db_path or os.environ.get("BKL_DB_PATH") or DEFAULT_DB_PATH
 
 
+class _CompatConnection:
+    """Thin adapter normalizing SQLite (?) and PostgreSQL (%s) parameterized execution."""
+
+    def __init__(self, conn, is_pg=False):
+        self._conn = conn
+        self.is_pg = is_pg
+
+    def execute(self, sql, params=()):
+        prepared = sql.replace("?", "%s") if self.is_pg else sql
+        return self._conn.execute(prepared, params)
+
+
 @contextmanager
 def get_connection(db_path=None):
+    pg_url = _resolve_database_url(db_path)
+    if pg_url:
+        import psycopg
+        from psycopg.rows import dict_row
+
+        conn = psycopg.connect(pg_url, row_factory=dict_row, connect_timeout=10)
+        try:
+            yield _CompatConnection(conn, is_pg=True)
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+        return
+
     path = _resolve_db_path(db_path)
     parent = os.path.dirname(os.path.abspath(path))
     if parent and not os.path.exists(parent):
@@ -55,7 +97,7 @@ def get_connection(db_path=None):
     try:
         conn.execute("PRAGMA journal_mode=WAL;")
         conn.execute("PRAGMA foreign_keys=ON;")
-        yield conn
+        yield _CompatConnection(conn, is_pg=False)
         conn.commit()
     except Exception:
         conn.rollback()
@@ -65,12 +107,14 @@ def get_connection(db_path=None):
 
 
 def init_db(db_path=None):
-    """Create enquiries and admin_users tables and indexes if absent."""
+    """Create enquiries, admin_users, and revoked_tokens tables and indexes if absent."""
     with get_connection(db_path) as conn:
+        pk_def = "SERIAL PRIMARY KEY" if conn.is_pg else "INTEGER PRIMARY KEY AUTOINCREMENT"
+        float_def = "DOUBLE PRECISION" if conn.is_pg else "REAL"
         conn.execute(
-            """
+            f"""
             CREATE TABLE IF NOT EXISTS enquiries (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id {pk_def},
                 reference_id TEXT NOT NULL UNIQUE,
                 applicant_name TEXT NOT NULL,
                 mobile TEXT NOT NULL,
@@ -81,8 +125,8 @@ def init_db(db_path=None):
                 monthly_income TEXT NOT NULL DEFAULT '',
                 existing_emi TEXT NOT NULL DEFAULT '',
                 city TEXT NOT NULL DEFAULT '',
-                property_details_json TEXT NOT NULL DEFAULT '{}',
-                existing_loan_details_json TEXT NOT NULL DEFAULT '{}',
+                property_details_json TEXT NOT NULL DEFAULT '{{}}',
+                existing_loan_details_json TEXT NOT NULL DEFAULT '{{}}',
                 status TEXT NOT NULL DEFAULT 'New',
                 additional_notes TEXT NOT NULL DEFAULT '',
                 admin_notes TEXT NOT NULL DEFAULT '',
@@ -99,9 +143,9 @@ def init_db(db_path=None):
             "CREATE INDEX IF NOT EXISTS idx_enquiries_status ON enquiries (status, created_at)"
         )
         conn.execute(
-            """
+            f"""
             CREATE TABLE IF NOT EXISTS admin_users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id {pk_def},
                 username TEXT NOT NULL UNIQUE,
                 password_hash TEXT NOT NULL,
                 created_at TEXT NOT NULL
@@ -109,10 +153,10 @@ def init_db(db_path=None):
             """
         )
         conn.execute(
-            """
+            f"""
             CREATE TABLE IF NOT EXISTS revoked_tokens (
                 token_jti TEXT PRIMARY KEY,
-                expires_at REAL NOT NULL
+                expires_at {float_def} NOT NULL
             )
             """
         )
@@ -229,16 +273,17 @@ def list_enquiries(status=None, product=None, search=None, limit=100, offset=0, 
         clauses.append("loan_product = ?")
         params.append(product)
 
-    if search:
-        like_term = f"%{search.strip()}%"
-        clauses.append("(reference_id LIKE ? OR applicant_name LIKE ? OR mobile LIKE ? OR city LIKE ?)")
-        params.extend([like_term, like_term, like_term, like_term])
-
-    where_sql = ("WHERE " + " AND ".join(clauses)) if clauses else ""
-    safe_limit = max(1, min(int(limit or 100), 500))
-    safe_offset = max(0, int(offset or 0))
-
     with get_connection(db_path) as conn:
+        if search:
+            like_op = "ILIKE" if conn.is_pg else "LIKE"
+            like_term = f"%{search.strip()}%"
+            clauses.append(f"(reference_id {like_op} ? OR applicant_name {like_op} ? OR mobile {like_op} ? OR city {like_op} ?)")
+            params.extend([like_term, like_term, like_term, like_term])
+
+        where_sql = ("WHERE " + " AND ".join(clauses)) if clauses else ""
+        safe_limit = max(1, min(int(limit or 100), 500))
+        safe_offset = max(0, int(offset or 0))
+
         rows = conn.execute(
             f"""
             SELECT * FROM enquiries
@@ -345,7 +390,7 @@ def verify_admin_credentials(username, password, db_path=None):
 
 
 def revoke_token(token_jti, expires_at, db_path=None):
-    """Persist a logged-out admin token JTI in SQLite and prune expired records."""
+    """Persist a logged-out admin token JTI and prune expired records."""
     if not token_jti:
         return False
     now_ts = datetime.now(timezone.utc).timestamp()
@@ -353,8 +398,9 @@ def revoke_token(token_jti, expires_at, db_path=None):
         conn.execute("DELETE FROM revoked_tokens WHERE expires_at <= ?", (now_ts,))
         conn.execute(
             """
-            INSERT OR REPLACE INTO revoked_tokens (token_jti, expires_at)
+            INSERT INTO revoked_tokens (token_jti, expires_at)
             VALUES (?, ?)
+            ON CONFLICT(token_jti) DO UPDATE SET expires_at = excluded.expires_at
             """,
             (str(token_jti), float(expires_at)),
         )

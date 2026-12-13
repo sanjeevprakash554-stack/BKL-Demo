@@ -1,0 +1,23 @@
+# Local secrets & databases
+.env
+.env.*
+!.env.example
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Local backups, scratch utilities, IDE, caches
+backups/
+backup/
+scratch/
+.idea/
+__pycache__/
+*.pyc
+h -u origin main
+
+# Unused local large test/temp/backup assets (kept safely on local disk)
+assets/test_*
+assets/temp-*
+assets/backup/
